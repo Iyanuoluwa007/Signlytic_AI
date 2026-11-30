@@ -1479,18 +1479,17 @@ def create_demo():
                 gr.HTML("""
                 <div style="font-size:0.95rem;font-weight:700;color:#111827;margin-bottom:0.4rem;">Trained Models</div>
                 <table class="sig-table"><thead><tr><th>Model</th><th>Language</th><th>Top-1</th><th>Top-5</th></tr></thead><tbody>
-                <tr><td><strong>BSL Dict Retrieval</strong></td><td>British</td><td class="green">100%</td><td class="green">100%</td></tr>
-                <tr><td>BSL-100</td><td>British</td><td>72.34%</td><td>95.03%</td></tr>
-                <tr><td>BSL-500</td><td>British</td><td>59.26%</td><td>89.04%</td></tr>
+                <tr><td><strong>BSL-500</strong> (validation split)</td><td>British</td><td class="green">59.26%</td><td class="green">89.04%</td></tr>
                 <tr><td>Pose Recognition</td><td>ASL</td><td>44.44%</td><td>81.62%</td></tr>
                 <tr><td>Multi-Lingual</td><td>ASL+LSF</td><td>20.95%</td><td>49.17%</td></tr>
+                <tr><td>Dictionary self-retrieval (sanity check)</td><td>British</td><td>100%</td><td>100%</td></tr>
                 </tbody></table>
                 """)
 
                 gr.HTML("""
                 <div style="font-size:0.95rem;font-weight:700;color:#111827;margin-bottom:0.4rem;">Key Insights</div>
                 <div style="font-size:0.86rem;color:#4b5563;line-height:1.6;max-width:760px;">
-                <p style="margin-bottom:0.4rem;"><strong>Retrieval over classification.</strong> With one sample per class, cosine similarity on 768-dim SWIN features achieves perfect accuracy.</p>
+                <p style="margin-bottom:0.4rem;"><strong>Retrieval over classification.</strong> Each sign is matched by cosine similarity on 768-dim SWIN features. The 100% figure is self-retrieval on the dictionary videos, a pipeline check; accuracy on new recordings has not been measured.</p>
                 <p style="margin-bottom:0.4rem;"><strong>Feature extraction</strong> takes about one hour for 5,203 videos on RTX 4060 (8 GB).</p>
                 <p><strong>End-to-end pipeline</strong> unifies vision, language, speech, and animation in one bidirectional system.</p>
                 </div>

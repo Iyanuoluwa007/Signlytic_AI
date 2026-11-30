@@ -271,7 +271,7 @@ export default function Home() {
             <div className="flex gap-16">
               {[
                 { n: "5,203", l: "BSL signs" },
-                { n: "100%", l: "dictionary match" },
+                { n: "2-way", l: "BSL and English" },
                 { n: "11,573+", l: "glosses" },
               ].map((s) => (
                 <div key={s.l}>
@@ -334,7 +334,7 @@ export default function Home() {
               },
               {
                 title: "5,203 BSL Signs",
-                desc: "Retrieval-based recognition on BSLDict. It scores 100% Top-1 when the query is one of the 5,203 dictionary videos. New recordings score lower.",
+                desc: "Retrieval-based recognition on BSLDict: a new clip is matched against the 5,203 dictionary videos. Accuracy on new recordings has not been measured yet.",
               },
               {
                 title: "Accessibility First",
@@ -518,10 +518,10 @@ export default function Home() {
           {/* Metric strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.04] rounded-2xl overflow-hidden border border-white/[0.04] mb-16">
             {[
-              { val: 100, suf: "%", label: "Top-1 Accuracy", sub: "On dictionary videos" },
+              { val: 59, suf: "%", label: "Top-1, 500 signs", sub: "BSL-500 research model" },
+              { val: 89, suf: "%", label: "Top-5, 500 signs", sub: "BSL-500 research model" },
               { val: 5203, suf: "", label: "BSL Signs", sub: "Dictionary coverage" },
               { val: 11573, suf: "+", label: "Glosses", sub: "Vocabulary size" },
-              { val: 92, suf: "%", label: "ROUGE-L", sub: "Gloss-to-text" },
             ].map((m, i) => (
               <Reveal key={m.label} delay={i * 60}>
                 <div className="bg-[#0c0d12] p-8 text-center">
@@ -555,11 +555,10 @@ export default function Home() {
                 </thead>
                 <tbody>
                   {[
-                    { m: "BSL Dict Retrieval", l: "British", t1: "100%", t5: "100%", hl: true },
-                    { m: "BSL-100", l: "British", t1: "72.34%", t5: "95.03%", hl: false },
-                    { m: "BSL-500", l: "British", t1: "59.26%", t5: "89.04%", hl: false },
+                    { m: "BSL-500", l: "British", t1: "59.26%", t5: "89.04%", hl: true },
                     { m: "Pose Recognition", l: "ASL", t1: "44.44%", t5: "81.62%", hl: false },
                     { m: "Multi-Lingual", l: "ASL+LSF", t1: "20.95%", t5: "49.17%", hl: false },
+                    { m: "Dictionary self-retrieval (sanity check)", l: "British", t1: "100%", t5: "100%", hl: false },
                   ].map((r, i) => (
                     <tr
                       key={r.m}
@@ -587,7 +586,12 @@ export default function Home() {
                   ))}
                 </tbody>
               </table>
-              <p className="px-6 py-4 text-[13px] text-white/30">BSL Dict Retrieval is measured on the dictionary videos themselves, so each query has an exact match. Expect lower accuracy on new recordings.</p>
+              <div className="px-6 py-4 text-[13px] text-white/30 space-y-2">
+                <p><strong className="text-white/45">How these were tested.</strong> BSL-500 is a classifier trained on Video-Swin features released with BOBSL, using the 500 most frequent signs and automatic mouthing-based labels (confidence 0.7 or higher). Sign clips were split at random 80/10/10, so validation clips come from the same episodes and signers as training clips. The figure is the best validation epoch; the held-out test split has not been scored. Pose Recognition is scored on its test split (234 clips, 124 signs). Multi-Lingual is scored on its validation split (478 signs).</p>
+                <p>Dictionary self-retrieval queries each of the 5,203 dictionary videos against itself, so it always finds a match. It checks the pipeline, not accuracy. Accuracy on new recordings has not been measured.</p>
+                <p>The live recogniser uses dictionary retrieval with stock Video-Swin weights, not the BSL-500 model. The browser extension and desktop app do not use video recognition.</p>
+                <p><strong className="text-white/45">Gloss to English.</strong> ROUGE-L F1 0.87 (95% interval 0.84 to 0.91) on a 120-sentence test set, against 0.64 for the offline rule-based converter. The glosses were written by the developer and have not yet been checked by a fluent BSL user. The test set, script and every output are in the repository under benchmarks/.</p>
+              </div>
             </div>
           </Reveal>
         </div>

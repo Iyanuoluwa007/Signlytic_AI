@@ -1,0 +1,120 @@
+{"id": 1, "category": "greeting", "glosses": "HELLO MY NAME SARAH", "english": "Hello, my name is Sarah."}
+{"id": 2, "category": "greeting", "glosses": "NICE MEET YOU", "english": "Nice to meet you."}
+{"id": 3, "category": "greeting", "glosses": "YOU HOW", "english": "How are you?"}
+{"id": 4, "category": "greeting", "glosses": "I FINE THANK-YOU", "english": "I'm fine, thank you."}
+{"id": 5, "category": "greeting", "glosses": "GOOD MORNING", "english": "Good morning."}
+{"id": 6, "category": "greeting", "glosses": "SEE YOU TOMORROW", "english": "See you tomorrow."}
+{"id": 7, "category": "greeting", "glosses": "YOUR NAME WHAT", "english": "What is your name?"}
+{"id": 8, "category": "greeting", "glosses": "THANK-YOU HELP ME", "english": "Thank you for helping me."}
+{"id": 9, "category": "greeting", "glosses": "SORRY I LATE", "english": "Sorry, I'm late."}
+{"id": 10, "category": "greeting", "glosses": "WELCOME HOME", "english": "Welcome home."}
+{"id": 11, "category": "question", "glosses": "TOMORROW MEETING WHAT TIME", "english": "What time is the meeting tomorrow?"}
+{"id": 12, "category": "question", "glosses": "TOILET WHERE", "english": "Where is the toilet?"}
+{"id": 13, "category": "question", "glosses": "YOU LIVE WHERE", "english": "Where do you live?"}
+{"id": 14, "category": "question", "glosses": "YOU WORK WHAT", "english": "What do you do for work?"}
+{"id": 15, "category": "question", "glosses": "TRAIN LONDON LEAVE WHEN", "english": "When does the train to London leave?"}
+{"id": 16, "category": "question", "glosses": "THIS COST HOW-MUCH", "english": "How much does this cost?"}
+{"id": 17, "category": "question", "glosses": "YOU SIGN BSL CAN", "english": "Can you sign BSL?"}
+{"id": 18, "category": "question", "glosses": "WHO YOUR TEACHER", "english": "Who is your teacher?"}
+{"id": 19, "category": "question", "glosses": "YOU CHILDREN HAVE HOW-MANY", "english": "How many children do you have?"}
+{"id": 20, "category": "question", "glosses": "WHY YOU SAD", "english": "Why are you sad?"}
+{"id": 21, "category": "question", "glosses": "SHOP OPEN WHEN", "english": "When does the shop open?"}
+{"id": 22, "category": "question", "glosses": "YOU WANT DRINK WHAT", "english": "What would you like to drink?"}
+{"id": 23, "category": "question", "glosses": "BUS STATION HOW GET", "english": "How do I get to the bus station?"}
+{"id": 24, "category": "question", "glosses": "YOU FINISH HOMEWORK", "english": "Have you finished your homework?"}
+{"id": 25, "category": "question", "glosses": "YOU BIRTHDAY WHEN", "english": "When is your birthday?"}
+{"id": 26, "category": "time", "glosses": "YESTERDAY I GO DOCTOR", "english": "I went to the doctor yesterday."}
+{"id": 27, "category": "time", "glosses": "TOMORROW I WORK", "english": "I am working tomorrow."}
+{"id": 28, "category": "time", "glosses": "NEXT-WEEK WE HOLIDAY SPAIN", "english": "We are going on holiday to Spain next week."}
+{"id": 29, "category": "time", "glosses": "LAST-YEAR I MOVE MANCHESTER", "english": "I moved to Manchester last year."}
+{"id": 30, "category": "time", "glosses": "MORNING I DRINK COFFEE ALWAYS", "english": "I always drink coffee in the morning."}
+{"id": 31, "category": "time", "glosses": "SATURDAY FOOTBALL MATCH", "english": "There is a football match on Saturday."}
+{"id": 32, "category": "time", "glosses": "TONIGHT WE EAT RESTAURANT", "english": "We are eating at a restaurant tonight."}
+{"id": 33, "category": "time", "glosses": "TWO YEAR AGO I START LEARN BSL", "english": "I started learning BSL two years ago."}
+{"id": 34, "category": "time", "glosses": "AFTERNOON MEETING CANCEL", "english": "The afternoon meeting is cancelled."}
+{"id": 35, "category": "time", "glosses": "EVERY DAY I WALK DOG", "english": "I walk the dog every day."}
+{"id": 36, "category": "time", "glosses": "SOON SUMMER", "english": "It will be summer soon."}
+{"id": 37, "category": "time", "glosses": "MONDAY SCHOOL START AGAIN", "english": "School starts again on Monday."}
+{"id": 38, "category": "time", "glosses": "YESTERDAY RAIN ALL DAY", "english": "It rained all day yesterday."}
+{"id": 39, "category": "time", "glosses": "LATER I PHONE YOU", "english": "I'll call you later."}
+{"id": 40, "category": "time", "glosses": "FRIDAY NIGHT PARTY MY HOUSE", "english": "There is a party at my house on Friday night."}
+{"id": 41, "category": "negation", "glosses": "I UNDERSTAND NOT", "english": "I don't understand."}
+{"id": 42, "category": "negation", "glosses": "I LIKE COFFEE NOT", "english": "I don't like coffee."}
+{"id": 43, "category": "negation", "glosses": "SHOP OPEN NOT", "english": "The shop is not open."}
+{"id": 44, "category": "negation", "glosses": "HE COME NOT", "english": "He is not coming."}
+{"id": 45, "category": "negation", "glosses": "I KNOW NOT", "english": "I don't know."}
+{"id": 46, "category": "negation", "glosses": "YESTERDAY I SLEEP NOT", "english": "I didn't sleep yesterday."}
+{"id": 47, "category": "negation", "glosses": "MONEY NONE", "english": "I have no money."}
+{"id": 48, "category": "negation", "glosses": "SMOKE HERE CAN'T", "english": "You can't smoke here."}
+{"id": 49, "category": "negation", "glosses": "SHE DEAF NOT HEARING", "english": "She is not deaf, she is hearing."}
+{"id": 50, "category": "negation", "glosses": "TRAIN LATE NEVER", "english": "The train is never late."}
+{"id": 51, "category": "negation", "glosses": "I WANT GO NOT", "english": "I don't want to go."}
+{"id": 52, "category": "negation", "glosses": "PROBLEM NONE", "english": "No problem."}
+{"id": 53, "category": "negation", "glosses": "CAR WORK NOT", "english": "The car doesn't work."}
+{"id": 54, "category": "negation", "glosses": "WE FINISH NOT-YET", "english": "We haven't finished yet."}
+{"id": 55, "category": "negation", "glosses": "I REMEMBER NOT HIS NAME", "english": "I don't remember his name."}
+{"id": 56, "category": "health", "glosses": "I FEEL ILL", "english": "I feel ill."}
+{"id": 57, "category": "health", "glosses": "MY HEAD HURT", "english": "My head hurts."}
+{"id": 58, "category": "health", "glosses": "DOCTOR APPOINTMENT NEED", "english": "I need a doctor's appointment."}
+{"id": 59, "category": "health", "glosses": "HOSPITAL WHERE", "english": "Where is the hospital?"}
+{"id": 60, "category": "health", "glosses": "I NEED INTERPRETER", "english": "I need an interpreter."}
+{"id": 61, "category": "health", "glosses": "MEDICINE TAKE TWO TIMES DAY", "english": "Take the medicine twice a day."}
+{"id": 62, "category": "health", "glosses": "I ALLERGIC NUT", "english": "I am allergic to nuts."}
+{"id": 63, "category": "health", "glosses": "EMERGENCY CALL AMBULANCE", "english": "It's an emergency, call an ambulance."}
+{"id": 64, "category": "health", "glosses": "MY MOTHER HOSPITAL STAY", "english": "My mother is staying in hospital."}
+{"id": 65, "category": "health", "glosses": "YOU FEEL BETTER", "english": "Are you feeling better?"}
+{"id": 66, "category": "travel", "glosses": "TICKET LONDON ONE RETURN PLEASE", "english": "One return ticket to London, please."}
+{"id": 67, "category": "travel", "glosses": "TRAIN LATE TWENTY MINUTE", "english": "The train is twenty minutes late."}
+{"id": 68, "category": "travel", "glosses": "AIRPORT FAR", "english": "Is the airport far?"}
+{"id": 69, "category": "travel", "glosses": "I LOST MY BAG", "english": "I have lost my bag."}
+{"id": 70, "category": "travel", "glosses": "HOTEL ROOM BOOK TWO NIGHT", "english": "I booked a hotel room for two nights."}
+{"id": 71, "category": "travel", "glosses": "BUS NEXT WHEN", "english": "When is the next bus?"}
+{"id": 72, "category": "travel", "glosses": "TAXI CALL PLEASE", "english": "Please call a taxi."}
+{"id": 73, "category": "travel", "glosses": "PLATFORM WHICH", "english": "Which platform is it?"}
+{"id": 74, "category": "travel", "glosses": "I DRIVE WORK EVERY DAY", "english": "I drive to work every day."}
+{"id": 75, "category": "travel", "glosses": "ROAD CLOSE ACCIDENT", "english": "The road is closed because of an accident."}
+{"id": 76, "category": "work", "glosses": "I WORK BANK", "english": "I work at a bank."}
+{"id": 77, "category": "work", "glosses": "MEETING ROOM THREE", "english": "The meeting is in room three."}
+{"id": 78, "category": "work", "glosses": "BOSS WANT SEE YOU", "english": "The boss wants to see you."}
+{"id": 79, "category": "work", "glosses": "I FINISH WORK FIVE O-CLOCK", "english": "I finish work at five o'clock."}
+{"id": 80, "category": "work", "glosses": "EMAIL SEND ME PLEASE", "english": "Please send me an email."}
+{"id": 81, "category": "work", "glosses": "NEW JOB I START NEXT-MONTH", "english": "I start a new job next month."}
+{"id": 82, "category": "work", "glosses": "COMPUTER BROKEN", "english": "The computer is broken."}
+{"id": 83, "category": "work", "glosses": "DEADLINE FRIDAY", "english": "The deadline is Friday."}
+{"id": 84, "category": "work", "glosses": "I BUSY TODAY", "english": "I am busy today."}
+{"id": 85, "category": "work", "glosses": "TEAM MEETING EVERY MONDAY", "english": "We have a team meeting every Monday."}
+{"id": 86, "category": "family", "glosses": "MY SISTER DEAF", "english": "My sister is deaf."}
+{"id": 87, "category": "family", "glosses": "I HAVE TWO BROTHER", "english": "I have two brothers."}
+{"id": 88, "category": "family", "glosses": "MY FATHER TEACHER", "english": "My father is a teacher."}
+{"id": 89, "category": "family", "glosses": "MY SON AGE SEVEN", "english": "My son is seven years old."}
+{"id": 90, "category": "family", "glosses": "GRANDMOTHER VISIT US SUNDAY", "english": "Grandmother is visiting us on Sunday."}
+{"id": 91, "category": "family", "glosses": "WE MARRY TEN YEAR", "english": "We have been married for ten years."}
+{"id": 92, "category": "family", "glosses": "BABY SLEEP NOW", "english": "The baby is sleeping now."}
+{"id": 93, "category": "family", "glosses": "MY FAMILY LIVE SCOTLAND", "english": "My family lives in Scotland."}
+{"id": 94, "category": "family", "glosses": "HER HUSBAND NAME JAMES", "english": "Her husband's name is James."}
+{"id": 95, "category": "family", "glosses": "CHILDREN PLAY GARDEN", "english": "The children are playing in the garden."}
+{"id": 96, "category": "everyday", "glosses": "I HUNGRY", "english": "I'm hungry."}
+{"id": 97, "category": "everyday", "glosses": "WEATHER TODAY COLD", "english": "The weather is cold today."}
+{"id": 98, "category": "everyday", "glosses": "I WANT TEA MILK", "english": "I would like tea with milk."}
+{"id": 99, "category": "everyday", "glosses": "SHOP I GO BUY BREAD", "english": "I am going to the shop to buy bread."}
+{"id": 100, "category": "everyday", "glosses": "PLEASE SIGN SLOW", "english": "Please sign slowly."}
+{"id": 101, "category": "everyday", "glosses": "AGAIN PLEASE", "english": "Again, please."}
+{"id": 102, "category": "everyday", "glosses": "I TIRED GO BED", "english": "I'm tired, I'm going to bed."}
+{"id": 103, "category": "everyday", "glosses": "FILM GOOD", "english": "The film was good."}
+{"id": 104, "category": "everyday", "glosses": "BOOK I READ FINISH", "english": "I have finished reading the book."}
+{"id": 105, "category": "everyday", "glosses": "DOOR CLOSE PLEASE", "english": "Please close the door."}
+{"id": 106, "category": "everyday", "glosses": "KEY WHERE I PUT", "english": "Where did I put my keys?"}
+{"id": 107, "category": "everyday", "glosses": "WATER COLD WANT", "english": "I want cold water."}
+{"id": 108, "category": "everyday", "glosses": "TV TURN-OFF PLEASE", "english": "Please turn off the TV."}
+{"id": 109, "category": "everyday", "glosses": "I LOVE YOU", "english": "I love you."}
+{"id": 110, "category": "everyday", "glosses": "CAT MY BLACK", "english": "My cat is black."}
+{"id": 111, "category": "complex", "glosses": "IF RAIN TOMORROW PICNIC CANCEL", "english": "If it rains tomorrow, the picnic will be cancelled."}
+{"id": 112, "category": "complex", "glosses": "I WANT LEARN BSL BECAUSE MY FRIEND DEAF", "english": "I want to learn BSL because my friend is deaf."}
+{"id": 113, "category": "complex", "glosses": "WOMAN THERE MY TEACHER BEFORE", "english": "That woman over there used to be my teacher."}
+{"id": 114, "category": "complex", "glosses": "TRAIN CANCEL SO I TAKE BUS", "english": "The train was cancelled, so I took the bus."}
+{"id": 115, "category": "complex", "glosses": "AFTER WORK WE MEET PUB", "english": "We will meet at the pub after work."}
+{"id": 116, "category": "complex", "glosses": "BOOK YOU GIVE ME I READ FINISH", "english": "I have finished reading the book you gave me."}
+{"id": 117, "category": "complex", "glosses": "I THINK SHE RIGHT", "english": "I think she is right."}
+{"id": 118, "category": "complex", "glosses": "BEFORE EAT WASH HANDS", "english": "Wash your hands before you eat."}
+{"id": 119, "category": "complex", "glosses": "DEAF PEOPLE NEED INTERPRETER HOSPITAL", "english": "Deaf people need interpreters at the hospital."}
+{"id": 120, "category": "complex", "glosses": "WHEN I ARRIVE I TEXT YOU", "english": "I'll text you when I arrive."}

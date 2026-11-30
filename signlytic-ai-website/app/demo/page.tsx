@@ -452,7 +452,7 @@ export default function DemoPage() {
                 <p className="text-[13px] text-white/35 mb-6"><Signable text="Architecture, models, and performance.">Architecture, models, and performance.</Signable></p>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-                  {[{ val: "100%", label: "Top-1 (dictionary videos)" }, { val: "5,203", label: "BSL Signs" }, { val: "11,573+", label: "Glosses" }, { val: "92%", label: "ROUGE-L" }].map(m => (
+                  {[{ val: "59.26%", label: "Top-1, 500 signs" }, { val: "89.04%", label: "Top-5, 500 signs" }, { val: "5,203", label: "BSL Signs" }, { val: "11,573+", label: "Glosses" }].map(m => (
                     <div key={m.label} className="bg-white/[0.02] border border-white/[0.06] border-t-2 border-t-[#0e7c6b] rounded-xl p-4 text-center">
                       <div className="text-[1.4rem] font-extrabold text-white/85 tracking-tight">{m.val}</div>
                       <div className="text-[10px] font-semibold text-white/25 uppercase tracking-wider mt-0.5">{m.label}</div>
@@ -479,7 +479,7 @@ export default function DemoPage() {
                   <table className="w-full text-[13px]">
                     <thead><tr className="bg-[#0e7c6b]/15">{["Model","Language","Top-1","Top-5"].map(h => <th key={h} className="text-left px-4 py-3 text-[10px] font-bold text-[#5eead4] uppercase tracking-[0.1em]">{h}</th>)}</tr></thead>
                     <tbody>
-                      {[{m:"BSL Dict Retrieval",l:"British",t1:"100%",t5:"100%",hl:true},{m:"BSL-100",l:"British",t1:"72.34%",t5:"95.03%",hl:false},{m:"BSL-500",l:"British",t1:"59.26%",t5:"89.04%",hl:false},{m:"Pose Recognition",l:"ASL",t1:"44.44%",t5:"81.62%",hl:false}].map(r => (
+                      {[{m:"BSL-500",l:"British",t1:"59.26%",t5:"89.04%",hl:true},{m:"Pose Recognition",l:"ASL",t1:"44.44%",t5:"81.62%",hl:false},{m:"Dictionary self-retrieval (sanity check)",l:"British",t1:"100%",t5:"100%",hl:false}].map(r => (
                         <tr key={r.m} className="border-t border-white/[0.04] hover:bg-white/[0.01]">
                           <td className="px-4 py-3 font-medium text-white/60">{r.m}</td>
                           <td className="px-4 py-3 text-white/30">{r.l}</td>
@@ -489,7 +489,7 @@ export default function DemoPage() {
                       ))}
                     </tbody>
                   </table>
-                  <p className="px-4 py-3 text-[13px] text-white/30">BSL Dict Retrieval is measured on the dictionary videos themselves, so each query has an exact match. Expect lower accuracy on new recordings.</p>
+                  <p className="px-4 py-3 text-[13px] text-white/30">BSL-500: 500 most frequent BOBSL signs, random 80/10/10 split of sign clips (validation clips share episodes and signers with training), best validation epoch. Pose Recognition: test split, 234 clips. Dictionary self-retrieval queries each dictionary video against itself, so it checks the pipeline, not accuracy. The live recogniser uses dictionary retrieval, not the BSL-500 model, and accuracy on new recordings has not been measured.</p>
                 </div>
               </div>
             )}

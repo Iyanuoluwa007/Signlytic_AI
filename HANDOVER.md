@@ -1,4 +1,4 @@
-﻿# Signlytic AI - BSL Translation Project Handover
+# Signlytic AI - BSL Translation Project Handover
 
 **Date:** March 26, 2026
 **Project:** Signlytic_AI - British Sign Language Translation System
@@ -17,7 +17,7 @@ URL: https://huggingface.co/spaces/Iyanuoluwa007/signlytic-ai
 
 ### 2. Update Vercel Website  
 URL: https://signlytic-ai-website.vercel.app
-- Highlight 100% accuracy on BSL recognition
+- Do not present the 100% dictionary figure as accuracy: it is self-retrieval (see README, Key Results)
 - 5,203 signs supported
 - Add demo video/screenshots
 
@@ -41,7 +41,8 @@ URL: https://signlytic-ai-website.vercel.app
 
 | Model | Accuracy |
 |-------|----------|
-| BSL Dict (Retrieval) | **100% Top-1** on 5,203 signs |
+| BSL-500 (validation split) | 59.26% Top-1, 89.04% Top-5 |
+| Dictionary self-retrieval | 100% (sanity check, not accuracy) |
 
 ## Run Commands
 

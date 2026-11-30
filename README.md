@@ -52,14 +52,39 @@ Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Key Results
 
-| Model | Language | Data | Top-1 | Top-5 |
-|-------|----------|------|-------|-------|
-| **BSL Dict (Retrieval)** | **British** | **5,203 videos** | **100%** | **100%** |
-| BSL-100 | British | 50K/epoch | 72.34% | 95.03% |
-| BSL-500 | British | 50K/epoch | 59.26% | 89.04% |
-| Pose Recognition | ASL | 1,000 samples | 44.44% | 81.62% |
-| Multi-Lingual | ASL+LSF | 1,710 samples | 20.95% | 49.17% |
-| SWIN Recognition | ASL | 1,000 samples | 2.64% | 9.53% |
+| Model | Language | Classes | Scored on | Top-1 | Top-5 |
+|-------|----------|---------|-----------|-------|-------|
+| **BSL-500** | **British** | **500** | **Validation split, best epoch** | **59.26%** | **89.04%** |
+| Pose Recognition | ASL | 124 | Test split, 234 clips | 44.44% | 81.62% |
+| Multi-Lingual | ASL+LSF | 478 | Validation split | 20.95% | 49.17% |
+| SWIN Recognition (top 500) | British | 500 | Test split of held-out episodes, 126,629 clips | 2.64% | 9.53% |
+| Dictionary self-retrieval (sanity check) | British | 5,203 | The dictionary videos themselves | 100% | 100% |
+
+**How these were tested.**
+
+- **BSL-500** (`scripts/train_bsl_fast.py`, checkpoint `models/bsl_recognition/best_model.pt`) is a transformer classifier over Video-Swin features released with BOBSL. It uses the 500 most frequent signs, with automatic mouthing-based labels at confidence 0.7 or higher. Sign clips were shuffled and split 80/10/10, so validation clips come from the same episodes and signers as training clips. The reported figure is the best of 30 validation epochs (10,000 clips sampled per epoch), and the held-out 10% test split has not been scored. Treat it as an upper bound, not a measure of performance on unseen signers.
+- **SWIN Recognition (top 500)** (`scripts/evaluate_top500.py`) is the only recognition result here scored on episodes the model never saw in training, because its split is by video. It is much lower than BSL-500, which is the gap you would expect between clips from seen and unseen episodes.
+- **Dictionary self-retrieval** queries each of the 5,203 dictionary videos against a feature bank built from those same videos, so each query finds itself. It shows the retrieval pipeline works end to end. It is not an accuracy result.
+- A 100-sign run of the same script was previously reported at 72.34% Top-1 and 95.03% Top-5. Its checkpoint was overwritten by the 500-sign run, so that figure can no longer be checked and has been removed from the table.
+- The live recogniser is dictionary retrieval with stock Kinetics-400 Video-Swin weights (`src/inference/bsl_dict_recognizer.py`), not the BSL-500 model. Its accuracy on new recordings has not been measured. The browser extension and desktop app do not use video recognition.
+
+### Gloss to English
+
+Measured on 2026-11-30 with `scripts/benchmark_gloss_to_text.py` on the 120 sentences in `benchmarks/gloss_to_text_set.jsonl` (greetings, questions, time, negation, health, travel, work, family, everyday and complex sentences). The hosted model is the gloss-to-English step in `src/inference/gloss_to_text.py`; Cerebras gpt-oss-120b answered all 240 hosted calls, with no fallback to Groq. Every output is saved in `benchmarks/gloss_to_text_results.json`.
+
+| Run | What goes in | ROUGE-L F1 | 95% interval | Exact match |
+|-----|--------------|------------|--------------|-------------|
+| Rule-based baseline | Hand-written glosses, offline converter | 0.636 | 0.600 to 0.673 | 5.0% |
+| **Hosted model** | **Hand-written glosses** | **0.873** | **0.839 to 0.905** | **57.5%** |
+| Round trip | English, through the extension's `gloss/converter.js`, then the hosted model | 0.897 | 0.867 to 0.924 | 59.2% |
+
+ROUGE-L F1 comes from the `rouge-score` package with stemming, averaged over sentences; the interval is a bootstrap over sentences. Read these with three limits in mind:
+
+- The glosses were written by the developer following the project's conventions (time first, question word last, NOT after the verb). They have not been checked by a fluent BSL user, so the hosted-model score is a measure on these glosses, not on real BSL.
+- ROUGE-L counts shared words in order, so a correct paraphrase scores below 1 ("Please say it again" for "Again, please" scores 0.33), and a fluent sentence with the wrong meaning can still score well. The weakest outputs are in the results file and include real errors, for example ROAD CLOSE ACCIDENT came back as "There was a close road accident".
+- The round trip scores higher partly because the extension's converter keeps English word order, which is easier to turn back into the original sentence.
+
+The website's own `/api/glosses-to-english` route calls Groq with a shorter prompt and was not part of this run.
 
 ---
 
@@ -100,7 +125,7 @@ English Speech --> OpenAI Whisper (base) --> English Text
 
 The system uses retrieval-based recognition rather than direct classification. Each of the 5,203 BSL dictionary videos is processed through Video-SWIN-T to produce a 768-dimensional feature vector. At inference time, a query video is compared against all stored features using cosine similarity, returning the top-k most similar signs with confidence scores.
 
-This approach achieves 100% Top-1 accuracy on dictionary signs because cosine similarity finds the exact match in the feature space. For novel user-recorded videos, similarity scores will be lower but the system remains functional due to the semantic consistency of Video-SWIN-T features.
+The Video-SWIN-T weights are the stock Kinetics-400 weights, not fine-tuned on BSL. When the query is one of the dictionary videos, it finds itself, so it scores 100% Top-1; that is a pipeline check, not an accuracy result. Accuracy on new, user-recorded videos has not been measured yet.
 
 ---
 
@@ -363,7 +388,7 @@ What we aim for, the known gaps and how to report a problem are in
 - 2D Pose Animator produces simplified skeleton animations without facial expressions and non-manual markers
 - Requires GPU hardware for video recognition, speech processing, and animation
 - Rule-based text-to-gloss covers ~80 words; complex sentences need a hosted LLM key
-- 100% accuracy is on dictionary-source videos; novel user videos will have lower similarity scores
+- The 100% dictionary figure is self-retrieval; accuracy on new user videos has not been measured
 
 ---
 

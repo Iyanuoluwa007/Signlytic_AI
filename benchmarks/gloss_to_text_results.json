@@ -1,0 +1,3689 @@
+{
+  "test_set": "evaluation/gloss_to_text_set.jsonl",
+  "date_utc": "2026-11-30T10:29:48Z",
+  "commit": "b5858d8",
+  "metric": "ROUGE-L F1, rouge-score package, stemming on",
+  "runs": {
+    "rule": {
+      "mode": "simple",
+      "n": 120,
+      "rougeL_f1_mean": 0.6365,
+      "rougeL_f1_ci95": [
+        0.5996,
+        0.6729
+      ],
+      "exact_match_rate": 0.05,
+      "by_category": {
+        "complex": 0.6604,
+        "everyday": 0.5989,
+        "family": 0.7773,
+        "greeting": 0.8352,
+        "health": 0.6945,
+        "negation": 0.5695,
+        "question": 0.5455,
+        "time": 0.5085,
+        "travel": 0.607,
+        "work": 0.7297
+      },
+      "providers": {
+        "rule": 120
+      },
+      "rows": [
+        {
+          "id": 1,
+          "category": "greeting",
+          "glosses": "HELLO MY NAME SARAH",
+          "reference": "Hello, my name is Sarah.",
+          "output": "Hello my name sarah.",
+          "provider": "rule",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 2,
+          "category": "greeting",
+          "glosses": "NICE MEET YOU",
+          "reference": "Nice to meet you.",
+          "output": "Nice meet you.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 3,
+          "category": "greeting",
+          "glosses": "YOU HOW",
+          "reference": "How are you?",
+          "output": "You how?",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 4,
+          "category": "greeting",
+          "glosses": "I FINE THANK-YOU",
+          "reference": "I'm fine, thank you.",
+          "output": "I fine thank-you.",
+          "provider": "rule",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 5,
+          "category": "greeting",
+          "glosses": "GOOD MORNING",
+          "reference": "Good morning.",
+          "output": "Good morning.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 6,
+          "category": "greeting",
+          "glosses": "SEE YOU TOMORROW",
+          "reference": "See you tomorrow.",
+          "output": "See you tomorrow.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 7,
+          "category": "greeting",
+          "glosses": "YOUR NAME WHAT",
+          "reference": "What is your name?",
+          "output": "Your name what?",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 8,
+          "category": "greeting",
+          "glosses": "THANK-YOU HELP ME",
+          "reference": "Thank you for helping me.",
+          "output": "Thank-you help me.",
+          "provider": "rule",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 9,
+          "category": "greeting",
+          "glosses": "SORRY I LATE",
+          "reference": "Sorry, I'm late.",
+          "output": "Sorry i late.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 10,
+          "category": "greeting",
+          "glosses": "WELCOME HOME",
+          "reference": "Welcome home.",
+          "output": "Welcome home.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 11,
+          "category": "question",
+          "glosses": "TOMORROW MEETING WHAT TIME",
+          "reference": "What time is the meeting tomorrow?",
+          "output": "Tomorrow, the meeting what time?",
+          "provider": "rule",
+          "rougeL_f1": 0.3636,
+          "exact": false
+        },
+        {
+          "id": 12,
+          "category": "question",
+          "glosses": "TOILET WHERE",
+          "reference": "Where is the toilet?",
+          "output": "Toilet where?",
+          "provider": "rule",
+          "rougeL_f1": 0.3333,
+          "exact": false
+        },
+        {
+          "id": 13,
+          "category": "question",
+          "glosses": "YOU LIVE WHERE",
+          "reference": "Where do you live?",
+          "output": "You live where?",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 14,
+          "category": "question",
+          "glosses": "YOU WORK WHAT",
+          "reference": "What do you do for work?",
+          "output": "You work what?",
+          "provider": "rule",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 15,
+          "category": "question",
+          "glosses": "TRAIN LONDON LEAVE WHEN",
+          "reference": "When does the train to London leave?",
+          "output": "The train london leave when?",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 16,
+          "category": "question",
+          "glosses": "THIS COST HOW-MUCH",
+          "reference": "How much does this cost?",
+          "output": "This cost how-much.",
+          "provider": "rule",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 17,
+          "category": "question",
+          "glosses": "YOU SIGN BSL CAN",
+          "reference": "Can you sign BSL?",
+          "output": "You sign bsl can.",
+          "provider": "rule",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 18,
+          "category": "question",
+          "glosses": "WHO YOUR TEACHER",
+          "reference": "Who is your teacher?",
+          "output": "Who your teacher?",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 19,
+          "category": "question",
+          "glosses": "YOU CHILDREN HAVE HOW-MANY",
+          "reference": "How many children do you have?",
+          "output": "You children have how-many.",
+          "provider": "rule",
+          "rougeL_f1": 0.3636,
+          "exact": false
+        },
+        {
+          "id": 20,
+          "category": "question",
+          "glosses": "WHY YOU SAD",
+          "reference": "Why are you sad?",
+          "output": "Why you sad?",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 21,
+          "category": "question",
+          "glosses": "SHOP OPEN WHEN",
+          "reference": "When does the shop open?",
+          "output": "The shop open when?",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 22,
+          "category": "question",
+          "glosses": "YOU WANT DRINK WHAT",
+          "reference": "What would you like to drink?",
+          "output": "You want drink what?",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 23,
+          "category": "question",
+          "glosses": "BUS STATION HOW GET",
+          "reference": "How do I get to the bus station?",
+          "output": "The bus the station how get?",
+          "provider": "rule",
+          "rougeL_f1": 0.4286,
+          "exact": false
+        },
+        {
+          "id": 24,
+          "category": "question",
+          "glosses": "YOU FINISH HOMEWORK",
+          "reference": "Have you finished your homework?",
+          "output": "You finish homework.",
+          "provider": "rule",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 25,
+          "category": "question",
+          "glosses": "YOU BIRTHDAY WHEN",
+          "reference": "When is your birthday?",
+          "output": "You birthday when?",
+          "provider": "rule",
+          "rougeL_f1": 0.2857,
+          "exact": false
+        },
+        {
+          "id": 26,
+          "category": "time",
+          "glosses": "YESTERDAY I GO DOCTOR",
+          "reference": "I went to the doctor yesterday.",
+          "output": "Yesterday, i go the doctor.",
+          "provider": "rule",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 27,
+          "category": "time",
+          "glosses": "TOMORROW I WORK",
+          "reference": "I am working tomorrow.",
+          "output": "Tomorrow, i work.",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 28,
+          "category": "time",
+          "glosses": "NEXT-WEEK WE HOLIDAY SPAIN",
+          "reference": "We are going on holiday to Spain next week.",
+          "output": "Next-week we holiday spain.",
+          "provider": "rule",
+          "rougeL_f1": 0.4286,
+          "exact": false
+        },
+        {
+          "id": 29,
+          "category": "time",
+          "glosses": "LAST-YEAR I MOVE MANCHESTER",
+          "reference": "I moved to Manchester last year.",
+          "output": "Last-year i move manchester.",
+          "provider": "rule",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 30,
+          "category": "time",
+          "glosses": "MORNING I DRINK COFFEE ALWAYS",
+          "reference": "I always drink coffee in the morning.",
+          "output": "Morning, i drink coffee always.",
+          "provider": "rule",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 31,
+          "category": "time",
+          "glosses": "SATURDAY FOOTBALL MATCH",
+          "reference": "There is a football match on Saturday.",
+          "output": "Saturday, football match.",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 32,
+          "category": "time",
+          "glosses": "TONIGHT WE EAT RESTAURANT",
+          "reference": "We are eating at a restaurant tonight.",
+          "output": "Tonight we eat the restaurant.",
+          "provider": "rule",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 33,
+          "category": "time",
+          "glosses": "TWO YEAR AGO I START LEARN BSL",
+          "reference": "I started learning BSL two years ago.",
+          "output": "Two year ago i start learn bsl.",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 34,
+          "category": "time",
+          "glosses": "AFTERNOON MEETING CANCEL",
+          "reference": "The afternoon meeting is cancelled.",
+          "output": "Afternoon, the meeting cancel.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 35,
+          "category": "time",
+          "glosses": "EVERY DAY I WALK DOG",
+          "reference": "I walk the dog every day.",
+          "output": "Every day i walk dog.",
+          "provider": "rule",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 36,
+          "category": "time",
+          "glosses": "SOON SUMMER",
+          "reference": "It will be summer soon.",
+          "output": "Soon summer.",
+          "provider": "rule",
+          "rougeL_f1": 0.2857,
+          "exact": false
+        },
+        {
+          "id": 37,
+          "category": "time",
+          "glosses": "MONDAY SCHOOL START AGAIN",
+          "reference": "School starts again on Monday.",
+          "output": "Monday, the school start again.",
+          "provider": "rule",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 38,
+          "category": "time",
+          "glosses": "YESTERDAY RAIN ALL DAY",
+          "reference": "It rained all day yesterday.",
+          "output": "Yesterday, rain all day.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 39,
+          "category": "time",
+          "glosses": "LATER I PHONE YOU",
+          "reference": "I'll call you later.",
+          "output": "Later, i the phone you.",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 40,
+          "category": "time",
+          "glosses": "FRIDAY NIGHT PARTY MY HOUSE",
+          "reference": "There is a party at my house on Friday night.",
+          "output": "Friday, night party my house.",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 41,
+          "category": "negation",
+          "glosses": "I UNDERSTAND NOT",
+          "reference": "I don't understand.",
+          "output": "I understand not.",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 42,
+          "category": "negation",
+          "glosses": "I LIKE COFFEE NOT",
+          "reference": "I don't like coffee.",
+          "output": "I like coffee not.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 43,
+          "category": "negation",
+          "glosses": "SHOP OPEN NOT",
+          "reference": "The shop is not open.",
+          "output": "The shop open not.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 44,
+          "category": "negation",
+          "glosses": "HE COME NOT",
+          "reference": "He is not coming.",
+          "output": "He come not.",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 45,
+          "category": "negation",
+          "glosses": "I KNOW NOT",
+          "reference": "I don't know.",
+          "output": "I know not.",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 46,
+          "category": "negation",
+          "glosses": "YESTERDAY I SLEEP NOT",
+          "reference": "I didn't sleep yesterday.",
+          "output": "Yesterday, i sleep not.",
+          "provider": "rule",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 47,
+          "category": "negation",
+          "glosses": "MONEY NONE",
+          "reference": "I have no money.",
+          "output": "Money none.",
+          "provider": "rule",
+          "rougeL_f1": 0.3333,
+          "exact": false
+        },
+        {
+          "id": 48,
+          "category": "negation",
+          "glosses": "SMOKE HERE CAN'T",
+          "reference": "You can't smoke here.",
+          "output": "Smoke here can't.",
+          "provider": "rule",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 49,
+          "category": "negation",
+          "glosses": "SHE DEAF NOT HEARING",
+          "reference": "She is not deaf, she is hearing.",
+          "output": "She deaf not hearing.",
+          "provider": "rule",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 50,
+          "category": "negation",
+          "glosses": "TRAIN LATE NEVER",
+          "reference": "The train is never late.",
+          "output": "The train late never.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 51,
+          "category": "negation",
+          "glosses": "I WANT GO NOT",
+          "reference": "I don't want to go.",
+          "output": "I want go not.",
+          "provider": "rule",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 52,
+          "category": "negation",
+          "glosses": "PROBLEM NONE",
+          "reference": "No problem.",
+          "output": "The problem none.",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 53,
+          "category": "negation",
+          "glosses": "CAR WORK NOT",
+          "reference": "The car doesn't work.",
+          "output": "The car work not.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 54,
+          "category": "negation",
+          "glosses": "WE FINISH NOT-YET",
+          "reference": "We haven't finished yet.",
+          "output": "We finish not-yet.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 55,
+          "category": "negation",
+          "glosses": "I REMEMBER NOT HIS NAME",
+          "reference": "I don't remember his name.",
+          "output": "I remember not his name.",
+          "provider": "rule",
+          "rougeL_f1": 0.7273,
+          "exact": false
+        },
+        {
+          "id": 56,
+          "category": "health",
+          "glosses": "I FEEL ILL",
+          "reference": "I feel ill.",
+          "output": "I feel ill.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 57,
+          "category": "health",
+          "glosses": "MY HEAD HURT",
+          "reference": "My head hurts.",
+          "output": "My head hurt.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": false
+        },
+        {
+          "id": 58,
+          "category": "health",
+          "glosses": "DOCTOR APPOINTMENT NEED",
+          "reference": "I need a doctor's appointment.",
+          "output": "The doctor appointment need.",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 59,
+          "category": "health",
+          "glosses": "HOSPITAL WHERE",
+          "reference": "Where is the hospital?",
+          "output": "The hospital where?",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 60,
+          "category": "health",
+          "glosses": "I NEED INTERPRETER",
+          "reference": "I need an interpreter.",
+          "output": "I need interpreter.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 61,
+          "category": "health",
+          "glosses": "MEDICINE TAKE TWO TIMES DAY",
+          "reference": "Take the medicine twice a day.",
+          "output": "Medicine take two times day.",
+          "provider": "rule",
+          "rougeL_f1": 0.3636,
+          "exact": false
+        },
+        {
+          "id": 62,
+          "category": "health",
+          "glosses": "I ALLERGIC NUT",
+          "reference": "I am allergic to nuts.",
+          "output": "I allergic nut.",
+          "provider": "rule",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 63,
+          "category": "health",
+          "glosses": "EMERGENCY CALL AMBULANCE",
+          "reference": "It's an emergency, call an ambulance.",
+          "output": "Emergency call ambulance.",
+          "provider": "rule",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 64,
+          "category": "health",
+          "glosses": "MY MOTHER HOSPITAL STAY",
+          "reference": "My mother is staying in hospital.",
+          "output": "My mother the hospital stay.",
+          "provider": "rule",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 65,
+          "category": "health",
+          "glosses": "YOU FEEL BETTER",
+          "reference": "Are you feeling better?",
+          "output": "You feel better.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 66,
+          "category": "travel",
+          "glosses": "TICKET LONDON ONE RETURN PLEASE",
+          "reference": "One return ticket to London, please.",
+          "output": "Ticket london one return please.",
+          "provider": "rule",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 67,
+          "category": "travel",
+          "glosses": "TRAIN LATE TWENTY MINUTE",
+          "reference": "The train is twenty minutes late.",
+          "output": "The train late twenty minute.",
+          "provider": "rule",
+          "rougeL_f1": 0.7273,
+          "exact": false
+        },
+        {
+          "id": 68,
+          "category": "travel",
+          "glosses": "AIRPORT FAR",
+          "reference": "Is the airport far?",
+          "output": "The airport far.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 69,
+          "category": "travel",
+          "glosses": "I LOST MY BAG",
+          "reference": "I have lost my bag.",
+          "output": "I lost my bag.",
+          "provider": "rule",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 70,
+          "category": "travel",
+          "glosses": "HOTEL ROOM BOOK TWO NIGHT",
+          "reference": "I booked a hotel room for two nights.",
+          "output": "The hotel room the book two night.",
+          "provider": "rule",
+          "rougeL_f1": 0.5333,
+          "exact": false
+        },
+        {
+          "id": 71,
+          "category": "travel",
+          "glosses": "BUS NEXT WHEN",
+          "reference": "When is the next bus?",
+          "output": "The bus next when?",
+          "provider": "rule",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 72,
+          "category": "travel",
+          "glosses": "TAXI CALL PLEASE",
+          "reference": "Please call a taxi.",
+          "output": "Taxi call please.",
+          "provider": "rule",
+          "rougeL_f1": 0.2857,
+          "exact": false
+        },
+        {
+          "id": 73,
+          "category": "travel",
+          "glosses": "PLATFORM WHICH",
+          "reference": "Which platform is it?",
+          "output": "Platform which?",
+          "provider": "rule",
+          "rougeL_f1": 0.3333,
+          "exact": false
+        },
+        {
+          "id": 74,
+          "category": "travel",
+          "glosses": "I DRIVE WORK EVERY DAY",
+          "reference": "I drive to work every day.",
+          "output": "I drive work every day.",
+          "provider": "rule",
+          "rougeL_f1": 0.9091,
+          "exact": false
+        },
+        {
+          "id": 75,
+          "category": "travel",
+          "glosses": "ROAD CLOSE ACCIDENT",
+          "reference": "The road is closed because of an accident.",
+          "output": "Road close accident.",
+          "provider": "rule",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 76,
+          "category": "work",
+          "glosses": "I WORK BANK",
+          "reference": "I work at a bank.",
+          "output": "I work the bank.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 77,
+          "category": "work",
+          "glosses": "MEETING ROOM THREE",
+          "reference": "The meeting is in room three.",
+          "output": "The meeting room three.",
+          "provider": "rule",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 78,
+          "category": "work",
+          "glosses": "BOSS WANT SEE YOU",
+          "reference": "The boss wants to see you.",
+          "output": "Boss want see you.",
+          "provider": "rule",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 79,
+          "category": "work",
+          "glosses": "I FINISH WORK FIVE O-CLOCK",
+          "reference": "I finish work at five o'clock.",
+          "output": "I finish work five o-clock.",
+          "provider": "rule",
+          "rougeL_f1": 0.9231,
+          "exact": false
+        },
+        {
+          "id": 80,
+          "category": "work",
+          "glosses": "EMAIL SEND ME PLEASE",
+          "reference": "Please send me an email.",
+          "output": "Email send me please.",
+          "provider": "rule",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 81,
+          "category": "work",
+          "glosses": "NEW JOB I START NEXT-MONTH",
+          "reference": "I start a new job next month.",
+          "output": "New job i start next-month.",
+          "provider": "rule",
+          "rougeL_f1": 0.6154,
+          "exact": false
+        },
+        {
+          "id": 82,
+          "category": "work",
+          "glosses": "COMPUTER BROKEN",
+          "reference": "The computer is broken.",
+          "output": "The computer broken.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 83,
+          "category": "work",
+          "glosses": "DEADLINE FRIDAY",
+          "reference": "The deadline is Friday.",
+          "output": "Deadline friday.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 84,
+          "category": "work",
+          "glosses": "I BUSY TODAY",
+          "reference": "I am busy today.",
+          "output": "I busy today.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 85,
+          "category": "work",
+          "glosses": "TEAM MEETING EVERY MONDAY",
+          "reference": "We have a team meeting every Monday.",
+          "output": "Team the meeting every monday.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 86,
+          "category": "family",
+          "glosses": "MY SISTER DEAF",
+          "reference": "My sister is deaf.",
+          "output": "My sister deaf.",
+          "provider": "rule",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 87,
+          "category": "family",
+          "glosses": "I HAVE TWO BROTHER",
+          "reference": "I have two brothers.",
+          "output": "I have two brother.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": false
+        },
+        {
+          "id": 88,
+          "category": "family",
+          "glosses": "MY FATHER TEACHER",
+          "reference": "My father is a teacher.",
+          "output": "My father teacher.",
+          "provider": "rule",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 89,
+          "category": "family",
+          "glosses": "MY SON AGE SEVEN",
+          "reference": "My son is seven years old.",
+          "output": "My son age seven.",
+          "provider": "rule",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 90,
+          "category": "family",
+          "glosses": "GRANDMOTHER VISIT US SUNDAY",
+          "reference": "Grandmother is visiting us on Sunday.",
+          "output": "Grandmother visit us sunday.",
+          "provider": "rule",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 91,
+          "category": "family",
+          "glosses": "WE MARRY TEN YEAR",
+          "reference": "We have been married for ten years.",
+          "output": "We marry ten year.",
+          "provider": "rule",
+          "rougeL_f1": 0.7273,
+          "exact": false
+        },
+        {
+          "id": 92,
+          "category": "family",
+          "glosses": "BABY SLEEP NOW",
+          "reference": "The baby is sleeping now.",
+          "output": "Baby sleep now.",
+          "provider": "rule",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 93,
+          "category": "family",
+          "glosses": "MY FAMILY LIVE SCOTLAND",
+          "reference": "My family lives in Scotland.",
+          "output": "My family live scotland.",
+          "provider": "rule",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 94,
+          "category": "family",
+          "glosses": "HER HUSBAND NAME JAMES",
+          "reference": "Her husband's name is James.",
+          "output": "Her husband name james.",
+          "provider": "rule",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 95,
+          "category": "family",
+          "glosses": "CHILDREN PLAY GARDEN",
+          "reference": "The children are playing in the garden.",
+          "output": "Children play garden.",
+          "provider": "rule",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 96,
+          "category": "everyday",
+          "glosses": "I HUNGRY",
+          "reference": "I'm hungry.",
+          "output": "I hungry.",
+          "provider": "rule",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 97,
+          "category": "everyday",
+          "glosses": "WEATHER TODAY COLD",
+          "reference": "The weather is cold today.",
+          "output": "Weather today cold.",
+          "provider": "rule",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 98,
+          "category": "everyday",
+          "glosses": "I WANT TEA MILK",
+          "reference": "I would like tea with milk.",
+          "output": "I want tea milk.",
+          "provider": "rule",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 99,
+          "category": "everyday",
+          "glosses": "SHOP I GO BUY BREAD",
+          "reference": "I am going to the shop to buy bread.",
+          "output": "The shop i go buy bread.",
+          "provider": "rule",
+          "rougeL_f1": 0.5333,
+          "exact": false
+        },
+        {
+          "id": 100,
+          "category": "everyday",
+          "glosses": "PLEASE SIGN SLOW",
+          "reference": "Please sign slowly.",
+          "output": "Please sign slow.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 101,
+          "category": "everyday",
+          "glosses": "AGAIN PLEASE",
+          "reference": "Again, please.",
+          "output": "Again please.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 102,
+          "category": "everyday",
+          "glosses": "I TIRED GO BED",
+          "reference": "I'm tired, I'm going to bed.",
+          "output": "I tired go bed.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 103,
+          "category": "everyday",
+          "glosses": "FILM GOOD",
+          "reference": "The film was good.",
+          "output": "Film good.",
+          "provider": "rule",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 104,
+          "category": "everyday",
+          "glosses": "BOOK I READ FINISH",
+          "reference": "I have finished reading the book.",
+          "output": "The book i read finish.",
+          "provider": "rule",
+          "rougeL_f1": 0.3636,
+          "exact": false
+        },
+        {
+          "id": 105,
+          "category": "everyday",
+          "glosses": "DOOR CLOSE PLEASE",
+          "reference": "Please close the door.",
+          "output": "Door close please.",
+          "provider": "rule",
+          "rougeL_f1": 0.2857,
+          "exact": false
+        },
+        {
+          "id": 106,
+          "category": "everyday",
+          "glosses": "KEY WHERE I PUT",
+          "reference": "Where did I put my keys?",
+          "output": "Key where i put?",
+          "provider": "rule",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 107,
+          "category": "everyday",
+          "glosses": "WATER COLD WANT",
+          "reference": "I want cold water.",
+          "output": "Water cold want.",
+          "provider": "rule",
+          "rougeL_f1": 0.2857,
+          "exact": false
+        },
+        {
+          "id": 108,
+          "category": "everyday",
+          "glosses": "TV TURN-OFF PLEASE",
+          "reference": "Please turn off the TV.",
+          "output": "Tv turn-off please.",
+          "provider": "rule",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 109,
+          "category": "everyday",
+          "glosses": "I LOVE YOU",
+          "reference": "I love you.",
+          "output": "I love you.",
+          "provider": "rule",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 110,
+          "category": "everyday",
+          "glosses": "CAT MY BLACK",
+          "reference": "My cat is black.",
+          "output": "Cat my black.",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 111,
+          "category": "complex",
+          "glosses": "IF RAIN TOMORROW PICNIC CANCEL",
+          "reference": "If it rains tomorrow, the picnic will be cancelled.",
+          "output": "If rain tomorrow picnic cancel.",
+          "provider": "rule",
+          "rougeL_f1": 0.7143,
+          "exact": false
+        },
+        {
+          "id": 112,
+          "category": "complex",
+          "glosses": "I WANT LEARN BSL BECAUSE MY FRIEND DEAF",
+          "reference": "I want to learn BSL because my friend is deaf.",
+          "output": "I want learn bsl because my friend deaf.",
+          "provider": "rule",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 113,
+          "category": "complex",
+          "glosses": "WOMAN THERE MY TEACHER BEFORE",
+          "reference": "That woman over there used to be my teacher.",
+          "output": "Woman there my teacher before.",
+          "provider": "rule",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 114,
+          "category": "complex",
+          "glosses": "TRAIN CANCEL SO I TAKE BUS",
+          "reference": "The train was cancelled, so I took the bus.",
+          "output": "The train cancel so i take the bus.",
+          "provider": "rule",
+          "rougeL_f1": 0.8235,
+          "exact": false
+        },
+        {
+          "id": 115,
+          "category": "complex",
+          "glosses": "AFTER WORK WE MEET PUB",
+          "reference": "We will meet at the pub after work.",
+          "output": "After, work we meet pub.",
+          "provider": "rule",
+          "rougeL_f1": 0.4615,
+          "exact": false
+        },
+        {
+          "id": 116,
+          "category": "complex",
+          "glosses": "BOOK YOU GIVE ME I READ FINISH",
+          "reference": "I have finished reading the book you gave me.",
+          "output": "The book you give me i read finish.",
+          "provider": "rule",
+          "rougeL_f1": 0.4706,
+          "exact": false
+        },
+        {
+          "id": 117,
+          "category": "complex",
+          "glosses": "I THINK SHE RIGHT",
+          "reference": "I think she is right.",
+          "output": "I think she right.",
+          "provider": "rule",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 118,
+          "category": "complex",
+          "glosses": "BEFORE EAT WASH HANDS",
+          "reference": "Wash your hands before you eat.",
+          "output": "Before, eat wash hands.",
+          "provider": "rule",
+          "rougeL_f1": 0.4,
+          "exact": false
+        },
+        {
+          "id": 119,
+          "category": "complex",
+          "glosses": "DEAF PEOPLE NEED INTERPRETER HOSPITAL",
+          "reference": "Deaf people need interpreters at the hospital.",
+          "output": "Deaf people need interpreter the hospital.",
+          "provider": "rule",
+          "rougeL_f1": 0.9231,
+          "exact": false
+        },
+        {
+          "id": 120,
+          "category": "complex",
+          "glosses": "WHEN I ARRIVE I TEXT YOU",
+          "reference": "I'll text you when I arrive.",
+          "output": "When i arrive i text you?",
+          "provider": "rule",
+          "rougeL_f1": 0.4615,
+          "exact": false
+        }
+      ]
+    },
+    "hand": {
+      "mode": "groq",
+      "n": 120,
+      "rougeL_f1_mean": 0.8727,
+      "rougeL_f1_ci95": [
+        0.839,
+        0.905
+      ],
+      "exact_match_rate": 0.575,
+      "by_category": {
+        "complex": 0.739,
+        "everyday": 0.8641,
+        "family": 1.0,
+        "greeting": 0.93,
+        "health": 0.9061,
+        "negation": 0.8456,
+        "question": 0.9191,
+        "time": 0.8085,
+        "travel": 0.8144,
+        "work": 0.9267
+      },
+      "providers": {
+        "cerebras": 120
+      },
+      "rows": [
+        {
+          "id": 1,
+          "category": "greeting",
+          "glosses": "HELLO MY NAME SARAH",
+          "reference": "Hello, my name is Sarah.",
+          "output": "Hello, my name is Sarah.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 2,
+          "category": "greeting",
+          "glosses": "NICE MEET YOU",
+          "reference": "Nice to meet you.",
+          "output": "Nice to meet you.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 3,
+          "category": "greeting",
+          "glosses": "YOU HOW",
+          "reference": "How are you?",
+          "output": "How are you?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 4,
+          "category": "greeting",
+          "glosses": "I FINE THANK-YOU",
+          "reference": "I'm fine, thank you.",
+          "output": "I am fine, thank you.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 5,
+          "category": "greeting",
+          "glosses": "GOOD MORNING",
+          "reference": "Good morning.",
+          "output": "Good morning.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 6,
+          "category": "greeting",
+          "glosses": "SEE YOU TOMORROW",
+          "reference": "See you tomorrow.",
+          "output": "I will see you tomorrow.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 7,
+          "category": "greeting",
+          "glosses": "YOUR NAME WHAT",
+          "reference": "What is your name?",
+          "output": "What is your name?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 8,
+          "category": "greeting",
+          "glosses": "THANK-YOU HELP ME",
+          "reference": "Thank you for helping me.",
+          "output": "Thank you for helping me.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 9,
+          "category": "greeting",
+          "glosses": "SORRY I LATE",
+          "reference": "Sorry, I'm late.",
+          "output": "Sorry, I am late.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 10,
+          "category": "greeting",
+          "glosses": "WELCOME HOME",
+          "reference": "Welcome home.",
+          "output": "Welcome home.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 11,
+          "category": "question",
+          "glosses": "TOMORROW MEETING WHAT TIME",
+          "reference": "What time is the meeting tomorrow?",
+          "output": "What time is the meeting tomorrow?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 12,
+          "category": "question",
+          "glosses": "TOILET WHERE",
+          "reference": "Where is the toilet?",
+          "output": "Where is the toilet?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 13,
+          "category": "question",
+          "glosses": "YOU LIVE WHERE",
+          "reference": "Where do you live?",
+          "output": "Where do you live?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 14,
+          "category": "question",
+          "glosses": "YOU WORK WHAT",
+          "reference": "What do you do for work?",
+          "output": "What do you do for work?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 15,
+          "category": "question",
+          "glosses": "TRAIN LONDON LEAVE WHEN",
+          "reference": "When does the train to London leave?",
+          "output": "When does the train leave London?",
+          "provider": "cerebras",
+          "rougeL_f1": 0.7692,
+          "exact": false
+        },
+        {
+          "id": 16,
+          "category": "question",
+          "glosses": "THIS COST HOW-MUCH",
+          "reference": "How much does this cost?",
+          "output": "How much does this cost?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 17,
+          "category": "question",
+          "glosses": "YOU SIGN BSL CAN",
+          "reference": "Can you sign BSL?",
+          "output": "You can sign BSL.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 18,
+          "category": "question",
+          "glosses": "WHO YOUR TEACHER",
+          "reference": "Who is your teacher?",
+          "output": "Who is your teacher?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 19,
+          "category": "question",
+          "glosses": "YOU CHILDREN HAVE HOW-MANY",
+          "reference": "How many children do you have?",
+          "output": "How many children do you have?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 20,
+          "category": "question",
+          "glosses": "WHY YOU SAD",
+          "reference": "Why are you sad?",
+          "output": "Why are you sad?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 21,
+          "category": "question",
+          "glosses": "SHOP OPEN WHEN",
+          "reference": "When does the shop open?",
+          "output": "When does the shop open?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 22,
+          "category": "question",
+          "glosses": "YOU WANT DRINK WHAT",
+          "reference": "What would you like to drink?",
+          "output": "What do you want to drink?",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 23,
+          "category": "question",
+          "glosses": "BUS STATION HOW GET",
+          "reference": "How do I get to the bus station?",
+          "output": "How do I get to the bus station?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 24,
+          "category": "question",
+          "glosses": "YOU FINISH HOMEWORK",
+          "reference": "Have you finished your homework?",
+          "output": "You have finished the homework.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 25,
+          "category": "question",
+          "glosses": "YOU BIRTHDAY WHEN",
+          "reference": "When is your birthday?",
+          "output": "When is your birthday?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 26,
+          "category": "time",
+          "glosses": "YESTERDAY I GO DOCTOR",
+          "reference": "I went to the doctor yesterday.",
+          "output": "Yesterday I went to the doctor.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8333,
+          "exact": false
+        },
+        {
+          "id": 27,
+          "category": "time",
+          "glosses": "TOMORROW I WORK",
+          "reference": "I am working tomorrow.",
+          "output": "I will work tomorrow.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 28,
+          "category": "time",
+          "glosses": "NEXT-WEEK WE HOLIDAY SPAIN",
+          "reference": "We are going on holiday to Spain next week.",
+          "output": "Next week we are going on holiday to Spain.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.7778,
+          "exact": false
+        },
+        {
+          "id": 29,
+          "category": "time",
+          "glosses": "LAST-YEAR I MOVE MANCHESTER",
+          "reference": "I moved to Manchester last year.",
+          "output": "Last year I moved to Manchester.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 30,
+          "category": "time",
+          "glosses": "MORNING I DRINK COFFEE ALWAYS",
+          "reference": "I always drink coffee in the morning.",
+          "output": "I always drink coffee in the morning.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 31,
+          "category": "time",
+          "glosses": "SATURDAY FOOTBALL MATCH",
+          "reference": "There is a football match on Saturday.",
+          "output": "There is a football match on Saturday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 32,
+          "category": "time",
+          "glosses": "TONIGHT WE EAT RESTAURANT",
+          "reference": "We are eating at a restaurant tonight.",
+          "output": "Tonight we are eating at a restaurant.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 33,
+          "category": "time",
+          "glosses": "TWO YEAR AGO I START LEARN BSL",
+          "reference": "I started learning BSL two years ago.",
+          "output": "Two years ago I started learning BSL.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5714,
+          "exact": false
+        },
+        {
+          "id": 34,
+          "category": "time",
+          "glosses": "AFTERNOON MEETING CANCEL",
+          "reference": "The afternoon meeting is cancelled.",
+          "output": "The afternoon meeting has been cancelled.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.7273,
+          "exact": false
+        },
+        {
+          "id": 35,
+          "category": "time",
+          "glosses": "EVERY DAY I WALK DOG",
+          "reference": "I walk the dog every day.",
+          "output": "I walk the dog every day.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 36,
+          "category": "time",
+          "glosses": "SOON SUMMER",
+          "reference": "It will be summer soon.",
+          "output": "Summer is coming soon.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 37,
+          "category": "time",
+          "glosses": "MONDAY SCHOOL START AGAIN",
+          "reference": "School starts again on Monday.",
+          "output": "School starts again on Monday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 38,
+          "category": "time",
+          "glosses": "YESTERDAY RAIN ALL DAY",
+          "reference": "It rained all day yesterday.",
+          "output": "It rained all day yesterday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 39,
+          "category": "time",
+          "glosses": "LATER I PHONE YOU",
+          "reference": "I'll call you later.",
+          "output": "I will phone you later.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 40,
+          "category": "time",
+          "glosses": "FRIDAY NIGHT PARTY MY HOUSE",
+          "reference": "There is a party at my house on Friday night.",
+          "output": "There's a party at my house on Friday night.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9,
+          "exact": false
+        },
+        {
+          "id": 41,
+          "category": "negation",
+          "glosses": "I UNDERSTAND NOT",
+          "reference": "I don't understand.",
+          "output": "I do not understand.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 42,
+          "category": "negation",
+          "glosses": "I LIKE COFFEE NOT",
+          "reference": "I don't like coffee.",
+          "output": "I don't like coffee.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 43,
+          "category": "negation",
+          "glosses": "SHOP OPEN NOT",
+          "reference": "The shop is not open.",
+          "output": "The shop is not open.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 44,
+          "category": "negation",
+          "glosses": "HE COME NOT",
+          "reference": "He is not coming.",
+          "output": "He did not come.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 45,
+          "category": "negation",
+          "glosses": "I KNOW NOT",
+          "reference": "I don't know.",
+          "output": "I don't know.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 46,
+          "category": "negation",
+          "glosses": "YESTERDAY I SLEEP NOT",
+          "reference": "I didn't sleep yesterday.",
+          "output": "I didn’t sleep yesterday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": false
+        },
+        {
+          "id": 47,
+          "category": "negation",
+          "glosses": "MONEY NONE",
+          "reference": "I have no money.",
+          "output": "There is no money.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 48,
+          "category": "negation",
+          "glosses": "SMOKE HERE CAN'T",
+          "reference": "You can't smoke here.",
+          "output": "You can't smoke here.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 49,
+          "category": "negation",
+          "glosses": "SHE DEAF NOT HEARING",
+          "reference": "She is not deaf, she is hearing.",
+          "output": "She is deaf, not hearing.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 50,
+          "category": "negation",
+          "glosses": "TRAIN LATE NEVER",
+          "reference": "The train is never late.",
+          "output": "The train is never late.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 51,
+          "category": "negation",
+          "glosses": "I WANT GO NOT",
+          "reference": "I don't want to go.",
+          "output": "I don’t want to go.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": false
+        },
+        {
+          "id": 52,
+          "category": "negation",
+          "glosses": "PROBLEM NONE",
+          "reference": "No problem.",
+          "output": "There is no problem.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 53,
+          "category": "negation",
+          "glosses": "CAR WORK NOT",
+          "reference": "The car doesn't work.",
+          "output": "The car does not work.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 54,
+          "category": "negation",
+          "glosses": "WE FINISH NOT-YET",
+          "reference": "We haven't finished yet.",
+          "output": "We haven't finished yet.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 55,
+          "category": "negation",
+          "glosses": "I REMEMBER NOT HIS NAME",
+          "reference": "I don't remember his name.",
+          "output": "I don't remember his name.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 56,
+          "category": "health",
+          "glosses": "I FEEL ILL",
+          "reference": "I feel ill.",
+          "output": "I feel ill.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 57,
+          "category": "health",
+          "glosses": "MY HEAD HURT",
+          "reference": "My head hurts.",
+          "output": "My head hurts.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 58,
+          "category": "health",
+          "glosses": "DOCTOR APPOINTMENT NEED",
+          "reference": "I need a doctor's appointment.",
+          "output": "I need a doctor appointment.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9091,
+          "exact": false
+        },
+        {
+          "id": 59,
+          "category": "health",
+          "glosses": "HOSPITAL WHERE",
+          "reference": "Where is the hospital?",
+          "output": "Where is the hospital?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 60,
+          "category": "health",
+          "glosses": "I NEED INTERPRETER",
+          "reference": "I need an interpreter.",
+          "output": "I need an interpreter.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 61,
+          "category": "health",
+          "glosses": "MEDICINE TAKE TWO TIMES DAY",
+          "reference": "Take the medicine twice a day.",
+          "output": "Take the medicine twice a day.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 62,
+          "category": "health",
+          "glosses": "I ALLERGIC NUT",
+          "reference": "I am allergic to nuts.",
+          "output": "I am allergic to nuts.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 63,
+          "category": "health",
+          "glosses": "EMERGENCY CALL AMBULANCE",
+          "reference": "It's an emergency, call an ambulance.",
+          "output": "Call an ambulance in an emergency.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.4615,
+          "exact": false
+        },
+        {
+          "id": 64,
+          "category": "health",
+          "glosses": "MY MOTHER HOSPITAL STAY",
+          "reference": "My mother is staying in hospital.",
+          "output": "My mother stayed in the hospital.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8333,
+          "exact": false
+        },
+        {
+          "id": 65,
+          "category": "health",
+          "glosses": "YOU FEEL BETTER",
+          "reference": "Are you feeling better?",
+          "output": "You feel better.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 66,
+          "category": "travel",
+          "glosses": "TICKET LONDON ONE RETURN PLEASE",
+          "reference": "One return ticket to London, please.",
+          "output": "One return ticket to London, please.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 67,
+          "category": "travel",
+          "glosses": "TRAIN LATE TWENTY MINUTE",
+          "reference": "The train is twenty minutes late.",
+          "output": "The train is twenty minutes late.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 68,
+          "category": "travel",
+          "glosses": "AIRPORT FAR",
+          "reference": "Is the airport far?",
+          "output": "The airport is far.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 69,
+          "category": "travel",
+          "glosses": "I LOST MY BAG",
+          "reference": "I have lost my bag.",
+          "output": "I lost my bag.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 70,
+          "category": "travel",
+          "glosses": "HOTEL ROOM BOOK TWO NIGHT",
+          "reference": "I booked a hotel room for two nights.",
+          "output": "Book a hotel room for two nights.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9333,
+          "exact": false
+        },
+        {
+          "id": 71,
+          "category": "travel",
+          "glosses": "BUS NEXT WHEN",
+          "reference": "When is the next bus?",
+          "output": "When is the next bus?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 72,
+          "category": "travel",
+          "glosses": "TAXI CALL PLEASE",
+          "reference": "Please call a taxi.",
+          "output": "Please call a taxi.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 73,
+          "category": "travel",
+          "glosses": "PLATFORM WHICH",
+          "reference": "Which platform is it?",
+          "output": "The platform which.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.2857,
+          "exact": false
+        },
+        {
+          "id": 74,
+          "category": "travel",
+          "glosses": "I DRIVE WORK EVERY DAY",
+          "reference": "I drive to work every day.",
+          "output": "I drive to work every day.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 75,
+          "category": "travel",
+          "glosses": "ROAD CLOSE ACCIDENT",
+          "reference": "The road is closed because of an accident.",
+          "output": "There was a close road accident.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.2857,
+          "exact": false
+        },
+        {
+          "id": 76,
+          "category": "work",
+          "glosses": "I WORK BANK",
+          "reference": "I work at a bank.",
+          "output": "I work at a bank.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 77,
+          "category": "work",
+          "glosses": "MEETING ROOM THREE",
+          "reference": "The meeting is in room three.",
+          "output": "Meeting room three.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 78,
+          "category": "work",
+          "glosses": "BOSS WANT SEE YOU",
+          "reference": "The boss wants to see you.",
+          "output": "The boss wants to see you.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 79,
+          "category": "work",
+          "glosses": "I FINISH WORK FIVE O-CLOCK",
+          "reference": "I finish work at five o'clock.",
+          "output": "I finish work at five o'clock.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 80,
+          "category": "work",
+          "glosses": "EMAIL SEND ME PLEASE",
+          "reference": "Please send me an email.",
+          "output": "Please send me an email.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 81,
+          "category": "work",
+          "glosses": "NEW JOB I START NEXT-MONTH",
+          "reference": "I start a new job next month.",
+          "output": "I will start a new job next month.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9333,
+          "exact": false
+        },
+        {
+          "id": 82,
+          "category": "work",
+          "glosses": "COMPUTER BROKEN",
+          "reference": "The computer is broken.",
+          "output": "The computer is broken.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 83,
+          "category": "work",
+          "glosses": "DEADLINE FRIDAY",
+          "reference": "The deadline is Friday.",
+          "output": "The deadline is Friday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 84,
+          "category": "work",
+          "glosses": "I BUSY TODAY",
+          "reference": "I am busy today.",
+          "output": "I am busy today.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 85,
+          "category": "work",
+          "glosses": "TEAM MEETING EVERY MONDAY",
+          "reference": "We have a team meeting every Monday.",
+          "output": "The team meets every Monday.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 86,
+          "category": "family",
+          "glosses": "MY SISTER DEAF",
+          "reference": "My sister is deaf.",
+          "output": "My sister is deaf.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 87,
+          "category": "family",
+          "glosses": "I HAVE TWO BROTHER",
+          "reference": "I have two brothers.",
+          "output": "I have two brothers.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 88,
+          "category": "family",
+          "glosses": "MY FATHER TEACHER",
+          "reference": "My father is a teacher.",
+          "output": "My father is a teacher.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 89,
+          "category": "family",
+          "glosses": "MY SON AGE SEVEN",
+          "reference": "My son is seven years old.",
+          "output": "My son is seven years old.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 90,
+          "category": "family",
+          "glosses": "GRANDMOTHER VISIT US SUNDAY",
+          "reference": "Grandmother is visiting us on Sunday.",
+          "output": "Grandmother is visiting us on Sunday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 91,
+          "category": "family",
+          "glosses": "WE MARRY TEN YEAR",
+          "reference": "We have been married for ten years.",
+          "output": "We have been married for ten years.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 92,
+          "category": "family",
+          "glosses": "BABY SLEEP NOW",
+          "reference": "The baby is sleeping now.",
+          "output": "The baby is sleeping now.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 93,
+          "category": "family",
+          "glosses": "MY FAMILY LIVE SCOTLAND",
+          "reference": "My family lives in Scotland.",
+          "output": "My family lives in Scotland.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 94,
+          "category": "family",
+          "glosses": "HER HUSBAND NAME JAMES",
+          "reference": "Her husband's name is James.",
+          "output": "Her husband's name is James.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 95,
+          "category": "family",
+          "glosses": "CHILDREN PLAY GARDEN",
+          "reference": "The children are playing in the garden.",
+          "output": "The children are playing in the garden.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 96,
+          "category": "everyday",
+          "glosses": "I HUNGRY",
+          "reference": "I'm hungry.",
+          "output": "I am hungry.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 97,
+          "category": "everyday",
+          "glosses": "WEATHER TODAY COLD",
+          "reference": "The weather is cold today.",
+          "output": "The weather today is cold.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 98,
+          "category": "everyday",
+          "glosses": "I WANT TEA MILK",
+          "reference": "I would like tea with milk.",
+          "output": "I want tea with milk.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.7273,
+          "exact": false
+        },
+        {
+          "id": 99,
+          "category": "everyday",
+          "glosses": "SHOP I GO BUY BREAD",
+          "reference": "I am going to the shop to buy bread.",
+          "output": "I am going to the shop to buy bread.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 100,
+          "category": "everyday",
+          "glosses": "PLEASE SIGN SLOW",
+          "reference": "Please sign slowly.",
+          "output": "Please sign slowly.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 101,
+          "category": "everyday",
+          "glosses": "AGAIN PLEASE",
+          "reference": "Again, please.",
+          "output": "Please say it again.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.3333,
+          "exact": false
+        },
+        {
+          "id": 102,
+          "category": "everyday",
+          "glosses": "I TIRED GO BED",
+          "reference": "I'm tired, I'm going to bed.",
+          "output": "I’m tired, so I’m going to bed.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9412,
+          "exact": false
+        },
+        {
+          "id": 103,
+          "category": "everyday",
+          "glosses": "FILM GOOD",
+          "reference": "The film was good.",
+          "output": "The film is good.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 104,
+          "category": "everyday",
+          "glosses": "BOOK I READ FINISH",
+          "reference": "I have finished reading the book.",
+          "output": "I finished reading the book.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9091,
+          "exact": false
+        },
+        {
+          "id": 105,
+          "category": "everyday",
+          "glosses": "DOOR CLOSE PLEASE",
+          "reference": "Please close the door.",
+          "output": "Please close the door.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 106,
+          "category": "everyday",
+          "glosses": "KEY WHERE I PUT",
+          "reference": "Where did I put my keys?",
+          "output": "Where did I put the key?",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8333,
+          "exact": false
+        },
+        {
+          "id": 107,
+          "category": "everyday",
+          "glosses": "WATER COLD WANT",
+          "reference": "I want cold water.",
+          "output": "I want cold water.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 108,
+          "category": "everyday",
+          "glosses": "TV TURN-OFF PLEASE",
+          "reference": "Please turn off the TV.",
+          "output": "Please turn off the TV.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 109,
+          "category": "everyday",
+          "glosses": "I LOVE YOU",
+          "reference": "I love you.",
+          "output": "I love you.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 110,
+          "category": "everyday",
+          "glosses": "CAT MY BLACK",
+          "reference": "My cat is black.",
+          "output": "My cat is black.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 111,
+          "category": "complex",
+          "glosses": "IF RAIN TOMORROW PICNIC CANCEL",
+          "reference": "If it rains tomorrow, the picnic will be cancelled.",
+          "output": "If it rains tomorrow, the picnic will be cancelled.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 112,
+          "category": "complex",
+          "glosses": "I WANT LEARN BSL BECAUSE MY FRIEND DEAF",
+          "reference": "I want to learn BSL because my friend is deaf.",
+          "output": "I want to learn BSL because my friend is deaf.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 113,
+          "category": "complex",
+          "glosses": "WOMAN THERE MY TEACHER BEFORE",
+          "reference": "That woman over there used to be my teacher.",
+          "output": "The woman there was my teacher before.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 114,
+          "category": "complex",
+          "glosses": "TRAIN CANCEL SO I TAKE BUS",
+          "reference": "The train was cancelled, so I took the bus.",
+          "output": "The train was cancelled, so I took the bus.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 115,
+          "category": "complex",
+          "glosses": "AFTER WORK WE MEET PUB",
+          "reference": "We will meet at the pub after work.",
+          "output": "After work, we meet at the pub.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 116,
+          "category": "complex",
+          "glosses": "BOOK YOU GIVE ME I READ FINISH",
+          "reference": "I have finished reading the book you gave me.",
+          "output": "You gave me the book, and I finished reading it.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.3158,
+          "exact": false
+        },
+        {
+          "id": 117,
+          "category": "complex",
+          "glosses": "I THINK SHE RIGHT",
+          "reference": "I think she is right.",
+          "output": "I think she is right.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 118,
+          "category": "complex",
+          "glosses": "BEFORE EAT WASH HANDS",
+          "reference": "Wash your hands before you eat.",
+          "output": "Before eating, wash your hands.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5455,
+          "exact": false
+        },
+        {
+          "id": 119,
+          "category": "complex",
+          "glosses": "DEAF PEOPLE NEED INTERPRETER HOSPITAL",
+          "reference": "Deaf people need interpreters at the hospital.",
+          "output": "Deaf people need an interpreter at the hospital.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9333,
+          "exact": false
+        },
+        {
+          "id": 120,
+          "category": "complex",
+          "glosses": "WHEN I ARRIVE I TEXT YOU",
+          "reference": "I'll text you when I arrive.",
+          "output": "When I arrive, I will text you.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.4286,
+          "exact": false
+        }
+      ]
+    },
+    "roundtrip": {
+      "mode": "groq",
+      "n": 120,
+      "rougeL_f1_mean": 0.8972,
+      "rougeL_f1_ci95": [
+        0.8668,
+        0.9245
+      ],
+      "exact_match_rate": 0.5917,
+      "by_category": {
+        "complex": 0.8515,
+        "everyday": 0.8532,
+        "family": 0.9832,
+        "greeting": 0.955,
+        "health": 0.8566,
+        "negation": 0.7845,
+        "question": 0.9357,
+        "time": 0.9575,
+        "travel": 0.8788,
+        "work": 0.9448
+      },
+      "providers": {
+        "cerebras": 120
+      },
+      "rows": [
+        {
+          "id": 1,
+          "category": "greeting",
+          "glosses": "HELLO MY NAME SARAH",
+          "reference": "Hello, my name is Sarah.",
+          "output": "Hello, my name is Sarah.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 2,
+          "category": "greeting",
+          "glosses": "NICE MEET YOU",
+          "reference": "Nice to meet you.",
+          "output": "Nice to meet you.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 3,
+          "category": "greeting",
+          "glosses": "HOW YOU",
+          "reference": "How are you?",
+          "output": "How are you?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 4,
+          "category": "greeting",
+          "glosses": "I FINE THANK YOU",
+          "reference": "I'm fine, thank you.",
+          "output": "I am fine, thank you.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 5,
+          "category": "greeting",
+          "glosses": "GOOD MORN",
+          "reference": "Good morning.",
+          "output": "Good morning.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 6,
+          "category": "greeting",
+          "glosses": "SEE YOU TOMORROW",
+          "reference": "See you tomorrow.",
+          "output": "I will see you tomorrow.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 7,
+          "category": "greeting",
+          "glosses": "WHAT YOUR NAME",
+          "reference": "What is your name?",
+          "output": "What is your name?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 8,
+          "category": "greeting",
+          "glosses": "THANK YOU HELP ME",
+          "reference": "Thank you for helping me.",
+          "output": "Thank you for helping me.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 9,
+          "category": "greeting",
+          "glosses": "SORRY I LATE",
+          "reference": "Sorry, I'm late.",
+          "output": "Sorry, I'm late.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 10,
+          "category": "greeting",
+          "glosses": "WELCOME HOME",
+          "reference": "Welcome home.",
+          "output": "Welcome home.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 11,
+          "category": "question",
+          "glosses": "WHAT TIME MEETE TOMORROW",
+          "reference": "What time is the meeting tomorrow?",
+          "output": "What time is the meeting tomorrow?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 12,
+          "category": "question",
+          "glosses": "WHERE TOILET",
+          "reference": "Where is the toilet?",
+          "output": "Where is the toilet?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 13,
+          "category": "question",
+          "glosses": "WHERE YOU LIVE",
+          "reference": "Where do you live?",
+          "output": "Where do you live?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 14,
+          "category": "question",
+          "glosses": "WHAT YOU WORK",
+          "reference": "What do you do for work?",
+          "output": "What do you do for work?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 15,
+          "category": "question",
+          "glosses": "WHEN TRAIN LONDON LEAVE",
+          "reference": "When does the train to London leave?",
+          "output": "When does the train leave London?",
+          "provider": "cerebras",
+          "rougeL_f1": 0.7692,
+          "exact": false
+        },
+        {
+          "id": 16,
+          "category": "question",
+          "glosses": "HOW MUCH COST",
+          "reference": "How much does this cost?",
+          "output": "How much does it cost?",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 17,
+          "category": "question",
+          "glosses": "CAN YOU SIGN BSL",
+          "reference": "Can you sign BSL?",
+          "output": "Can you sign BSL?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 18,
+          "category": "question",
+          "glosses": "YOUR TEACHER",
+          "reference": "Who is your teacher?",
+          "output": "Your teacher.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 19,
+          "category": "question",
+          "glosses": "HOW MANY CHILDREN YOU",
+          "reference": "How many children do you have?",
+          "output": "How many children do you have?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 20,
+          "category": "question",
+          "glosses": "WHY YOU SAD",
+          "reference": "Why are you sad?",
+          "output": "Why are you sad?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 21,
+          "category": "question",
+          "glosses": "WHEN SHOP OPEN",
+          "reference": "When does the shop open?",
+          "output": "When does the shop open?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 22,
+          "category": "question",
+          "glosses": "WILL WHAT WOULD YOU LIKE DRINK",
+          "reference": "What would you like to drink?",
+          "output": "What would you like to drink?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 23,
+          "category": "question",
+          "glosses": "HOW I GET BUS STATION",
+          "reference": "How do I get to the bus station?",
+          "output": "How do I get to the bus station?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 24,
+          "category": "question",
+          "glosses": "FINISH YOU FINISH YOUR HOMEWORK",
+          "reference": "Have you finished your homework?",
+          "output": "You have finished your homework.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 25,
+          "category": "question",
+          "glosses": "WHEN YOUR BIRTHDAY",
+          "reference": "When is your birthday?",
+          "output": "When is your birthday?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 26,
+          "category": "time",
+          "glosses": "I WENT DOCTOR YESTERDAY",
+          "reference": "I went to the doctor yesterday.",
+          "output": "I went to the doctor yesterday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 27,
+          "category": "time",
+          "glosses": "I WORK TOMORROW",
+          "reference": "I am working tomorrow.",
+          "output": "I will work tomorrow.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 28,
+          "category": "time",
+          "glosses": "WILL WE GOING HOLIDAY SPAIN NEXT WEEK",
+          "reference": "We are going on holiday to Spain next week.",
+          "output": "Will we go on holiday to Spain next week?",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 29,
+          "category": "time",
+          "glosses": "FINISH I MOV MANCHESTER LAST YEAR",
+          "reference": "I moved to Manchester last year.",
+          "output": "I finished moving to Manchester last year.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9231,
+          "exact": false
+        },
+        {
+          "id": 30,
+          "category": "time",
+          "glosses": "I ALWAY DRINK COFFEE MORN",
+          "reference": "I always drink coffee in the morning.",
+          "output": "I always drink coffee in the morning.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 31,
+          "category": "time",
+          "glosses": "THERE FOOTBALL MATCH SATURDAY",
+          "reference": "There is a football match on Saturday.",
+          "output": "There is a football match on Saturday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 32,
+          "category": "time",
+          "glosses": "WE EATE RESTAURANT TONIGHT",
+          "reference": "We are eating at a restaurant tonight.",
+          "output": "We are eating at a restaurant tonight.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 33,
+          "category": "time",
+          "glosses": "FINISH I START LEARN BSL TWO YEAR AGO",
+          "reference": "I started learning BSL two years ago.",
+          "output": "I started learning BSL two years ago.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 34,
+          "category": "time",
+          "glosses": "FINISH AFTERNOON MEETE CANCELL",
+          "reference": "The afternoon meeting is cancelled.",
+          "output": "The afternoon meeting is cancelled.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 35,
+          "category": "time",
+          "glosses": "I WALK DOG EVERY DAY",
+          "reference": "I walk the dog every day.",
+          "output": "I walk the dog every day.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 36,
+          "category": "time",
+          "glosses": "WILL SUMMER SOON",
+          "reference": "It will be summer soon.",
+          "output": "It will be summer soon.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 37,
+          "category": "time",
+          "glosses": "SCHOOL START AGAIN MONDAY",
+          "reference": "School starts again on Monday.",
+          "output": "School starts again on Monday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 38,
+          "category": "time",
+          "glosses": "FINISH RAIN ALL DAY YESTERDAY",
+          "reference": "It rained all day yesterday.",
+          "output": "It rained all day yesterday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 39,
+          "category": "time",
+          "glosses": "WILL I WILL CALL YOU LATER",
+          "reference": "I'll call you later.",
+          "output": "I will call you later.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 40,
+          "category": "time",
+          "glosses": "THERE PARTY MY HOUSE FRIDAY NIGHT",
+          "reference": "There is a party at my house on Friday night.",
+          "output": "There is a party at my house on Friday night.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 41,
+          "category": "negation",
+          "glosses": "I NOT UNDERSTAND",
+          "reference": "I don't understand.",
+          "output": "I do not understand.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 42,
+          "category": "negation",
+          "glosses": "I NOT LIKE COFFEE",
+          "reference": "I don't like coffee.",
+          "output": "I do not like coffee.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 43,
+          "category": "negation",
+          "glosses": "SHOP NOT OPEN",
+          "reference": "The shop is not open.",
+          "output": "The shop is not open.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 44,
+          "category": "negation",
+          "glosses": "HE NOT COME",
+          "reference": "He is not coming.",
+          "output": "He didn't come.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 45,
+          "category": "negation",
+          "glosses": "I NOT KNOW",
+          "reference": "I don't know.",
+          "output": "I don't know.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 46,
+          "category": "negation",
+          "glosses": "I NOT SLEEP YESTERDAY",
+          "reference": "I didn't sleep yesterday.",
+          "output": "I did not sleep yesterday.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 47,
+          "category": "negation",
+          "glosses": "I NO MONEY",
+          "reference": "I have no money.",
+          "output": "I have no money.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 48,
+          "category": "negation",
+          "glosses": "YOU CANNOT SMOKE HERE",
+          "reference": "You can't smoke here.",
+          "output": "You cannot smoke here.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 49,
+          "category": "negation",
+          "glosses": "SHE NOT DEAF SHE HEARE",
+          "reference": "She is not deaf, she is hearing.",
+          "output": "She is not deaf; she can hear.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 50,
+          "category": "negation",
+          "glosses": "TRAIN NEVER LATE",
+          "reference": "The train is never late.",
+          "output": "The train is never late.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 51,
+          "category": "negation",
+          "glosses": "I NOT WANT GO",
+          "reference": "I don't want to go.",
+          "output": "I don’t want to go.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": false
+        },
+        {
+          "id": 52,
+          "category": "negation",
+          "glosses": "NO PROBLEM",
+          "reference": "No problem.",
+          "output": "No problem.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 53,
+          "category": "negation",
+          "glosses": "CAR NOT WORK",
+          "reference": "The car doesn't work.",
+          "output": "The car does not work.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6,
+          "exact": false
+        },
+        {
+          "id": 54,
+          "category": "negation",
+          "glosses": "FINISH WE NOT FINISH",
+          "reference": "We haven't finished yet.",
+          "output": "We are not finished.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.4444,
+          "exact": false
+        },
+        {
+          "id": 55,
+          "category": "negation",
+          "glosses": "I NOT REMEMBER HIS NAME",
+          "reference": "I don't remember his name.",
+          "output": "I don't remember his name.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 56,
+          "category": "health",
+          "glosses": "I FEEL ILL",
+          "reference": "I feel ill.",
+          "output": "I feel ill.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 57,
+          "category": "health",
+          "glosses": "MY HEAD HURT",
+          "reference": "My head hurts.",
+          "output": "My head hurts.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 58,
+          "category": "health",
+          "glosses": "FINISH I NEED DOCTOR APPOINTMENT",
+          "reference": "I need a doctor's appointment.",
+          "output": "I need to finish the doctor appointment.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6154,
+          "exact": false
+        },
+        {
+          "id": 59,
+          "category": "health",
+          "glosses": "WHERE HOSPITAL",
+          "reference": "Where is the hospital?",
+          "output": "Where is the hospital?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 60,
+          "category": "health",
+          "glosses": "FINISH I NEED INTERPRETER",
+          "reference": "I need an interpreter.",
+          "output": "I need an interpreter to finish.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 61,
+          "category": "health",
+          "glosses": "TAKE MEDICINE TWICE DAY",
+          "reference": "Take the medicine twice a day.",
+          "output": "Take medicine twice a day.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9091,
+          "exact": false
+        },
+        {
+          "id": 62,
+          "category": "health",
+          "glosses": "I ALLERGIC NUT",
+          "reference": "I am allergic to nuts.",
+          "output": "I am allergic to nuts.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 63,
+          "category": "health",
+          "glosses": "EMERGENCY CALL AMBULANCE",
+          "reference": "It's an emergency, call an ambulance.",
+          "output": "Call an ambulance in an emergency.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.4615,
+          "exact": false
+        },
+        {
+          "id": 64,
+          "category": "health",
+          "glosses": "MY MOTHER STAYE HOSPITAL",
+          "reference": "My mother is staying in hospital.",
+          "output": "My mother is staying in the hospital.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9231,
+          "exact": false
+        },
+        {
+          "id": 65,
+          "category": "health",
+          "glosses": "YOU FEELE BETTER",
+          "reference": "Are you feeling better?",
+          "output": "You feel better.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        },
+        {
+          "id": 66,
+          "category": "travel",
+          "glosses": "ONE RETURN TICKET LONDON PLEASE",
+          "reference": "One return ticket to London, please.",
+          "output": "One return ticket to London, please.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 67,
+          "category": "travel",
+          "glosses": "TRAIN TWENTY MINUTES LATE",
+          "reference": "The train is twenty minutes late.",
+          "output": "The train is twenty minutes late.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 68,
+          "category": "travel",
+          "glosses": "AIRPORT FAR",
+          "reference": "Is the airport far?",
+          "output": "The airport is far.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.75,
+          "exact": false
+        },
+        {
+          "id": 69,
+          "category": "travel",
+          "glosses": "I LOST MY BAG",
+          "reference": "I have lost my bag.",
+          "output": "I lost my bag.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 70,
+          "category": "travel",
+          "glosses": "FINISH I BOOK HOTEL ROOM TWO NIGHT",
+          "reference": "I booked a hotel room for two nights.",
+          "output": "I finished booking a hotel room for two nights.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9412,
+          "exact": false
+        },
+        {
+          "id": 71,
+          "category": "travel",
+          "glosses": "WHEN NEXT BUS",
+          "reference": "When is the next bus?",
+          "output": "When is the next bus?",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 72,
+          "category": "travel",
+          "glosses": "PLEASE CALL TAXI",
+          "reference": "Please call a taxi.",
+          "output": "Please call a taxi.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 73,
+          "category": "travel",
+          "glosses": "PLATFORM",
+          "reference": "Which platform is it?",
+          "output": "The platform.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.3333,
+          "exact": false
+        },
+        {
+          "id": 74,
+          "category": "travel",
+          "glosses": "I DRIVE WORK EVERY DAY",
+          "reference": "I drive to work every day.",
+          "output": "I drive to work every day.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 75,
+          "category": "travel",
+          "glosses": "FINISH ROAD CLOS BECAUSE ACCIDENT",
+          "reference": "The road is closed because of an accident.",
+          "output": "The road was closed because of an accident.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.875,
+          "exact": false
+        },
+        {
+          "id": 76,
+          "category": "work",
+          "glosses": "I WORK BANK",
+          "reference": "I work at a bank.",
+          "output": "I work at a bank.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 77,
+          "category": "work",
+          "glosses": "MEETE ROOM THREE",
+          "reference": "The meeting is in room three.",
+          "output": "Meet in room three.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8,
+          "exact": false
+        },
+        {
+          "id": 78,
+          "category": "work",
+          "glosses": "BOSS WANT SEE YOU",
+          "reference": "The boss wants to see you.",
+          "output": "The boss wants to see you.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 79,
+          "category": "work",
+          "glosses": "I FINISH WORK FIVE OCLOCK",
+          "reference": "I finish work at five o'clock.",
+          "output": "I finish work at five o'clock.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 80,
+          "category": "work",
+          "glosses": "PLEASE SEND ME EMAIL",
+          "reference": "Please send me an email.",
+          "output": "Please send me an email.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 81,
+          "category": "work",
+          "glosses": "I START NEW JOB NEXT MONTH",
+          "reference": "I start a new job next month.",
+          "output": "I will start a new job next month.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9333,
+          "exact": false
+        },
+        {
+          "id": 82,
+          "category": "work",
+          "glosses": "COMPUTER BROKEN",
+          "reference": "The computer is broken.",
+          "output": "The computer is broken.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 83,
+          "category": "work",
+          "glosses": "DEADLINE FRIDAY",
+          "reference": "The deadline is Friday.",
+          "output": "The deadline is Friday.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 84,
+          "category": "work",
+          "glosses": "I BUSY TODAY",
+          "reference": "I am busy today.",
+          "output": "I am busy today.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 85,
+          "category": "work",
+          "glosses": "WE TEAM MEETE EVERY MONDAY",
+          "reference": "We have a team meeting every Monday.",
+          "output": "We meet as a team every Monday.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.7143,
+          "exact": false
+        },
+        {
+          "id": 86,
+          "category": "family",
+          "glosses": "MY SISTER DEAF",
+          "reference": "My sister is deaf.",
+          "output": "My sister is deaf.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 87,
+          "category": "family",
+          "glosses": "I TWO BROTHER",
+          "reference": "I have two brothers.",
+          "output": "I have two brothers.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 88,
+          "category": "family",
+          "glosses": "MY FATHER TEACHER",
+          "reference": "My father is a teacher.",
+          "output": "My father is a teacher.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 89,
+          "category": "family",
+          "glosses": "MY SON SEVEN YEAR OLD",
+          "reference": "My son is seven years old.",
+          "output": "My son is seven years old.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 90,
+          "category": "family",
+          "glosses": "GRANDMOTHER VISITE US SUNDAY",
+          "reference": "Grandmother is visiting us on Sunday.",
+          "output": "Grandmother visited us on Sunday.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9091,
+          "exact": false
+        },
+        {
+          "id": 91,
+          "category": "family",
+          "glosses": "FINISH WE MARRI TEN YEAR",
+          "reference": "We have been married for ten years.",
+          "output": "We have been married for ten years.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 92,
+          "category": "family",
+          "glosses": "BABY SLEEPE NOW",
+          "reference": "The baby is sleeping now.",
+          "output": "The baby is sleeping now.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 93,
+          "category": "family",
+          "glosses": "MY FAMILY LIVES SCOTLAND",
+          "reference": "My family lives in Scotland.",
+          "output": "My family lives in Scotland.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 94,
+          "category": "family",
+          "glosses": "HER HUSBAND NAME JAMES",
+          "reference": "Her husband's name is James.",
+          "output": "Her husband's name is James.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 95,
+          "category": "family",
+          "glosses": "CHILDREN PLAYE GARDEN",
+          "reference": "The children are playing in the garden.",
+          "output": "The children play in the garden.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9231,
+          "exact": false
+        },
+        {
+          "id": 96,
+          "category": "everyday",
+          "glosses": "I HUNGRY",
+          "reference": "I'm hungry.",
+          "output": "I am hungry.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 97,
+          "category": "everyday",
+          "glosses": "WEATHER COLD TODAY",
+          "reference": "The weather is cold today.",
+          "output": "It is cold today.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 98,
+          "category": "everyday",
+          "glosses": "WILL I WOULD LIKE TEA MILK",
+          "reference": "I would like tea with milk.",
+          "output": "I would like tea with milk.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 99,
+          "category": "everyday",
+          "glosses": "WILL I GOING SHOP BUY BREAD",
+          "reference": "I am going to the shop to buy bread.",
+          "output": "I will go to the shop to buy bread.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 100,
+          "category": "everyday",
+          "glosses": "PLEASE SIGN SLOWLY",
+          "reference": "Please sign slowly.",
+          "output": "Please sign slowly.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 101,
+          "category": "everyday",
+          "glosses": "AGAIN PLEASE",
+          "reference": "Again, please.",
+          "output": "Please say that again.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.3333,
+          "exact": false
+        },
+        {
+          "id": 102,
+          "category": "everyday",
+          "glosses": "FINISH WILL I TIR I GOING BED",
+          "reference": "I'm tired, I'm going to bed.",
+          "output": "I will finish and then go to bed.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5,
+          "exact": false
+        },
+        {
+          "id": 103,
+          "category": "everyday",
+          "glosses": "FINISH FILM GOOD",
+          "reference": "The film was good.",
+          "output": "The film was good.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 104,
+          "category": "everyday",
+          "glosses": "FINISH I FINISH READE BOOK",
+          "reference": "I have finished reading the book.",
+          "output": "I finished reading the book.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9091,
+          "exact": false
+        },
+        {
+          "id": 105,
+          "category": "everyday",
+          "glosses": "PLEASE CLOSE DOOR",
+          "reference": "Please close the door.",
+          "output": "Please close the door.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 106,
+          "category": "everyday",
+          "glosses": "FINISH WHERE I PUT MY KEY",
+          "reference": "Where did I put my keys?",
+          "output": "Finish where I put my key.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8333,
+          "exact": false
+        },
+        {
+          "id": 107,
+          "category": "everyday",
+          "glosses": "I WANT COLD WATER",
+          "reference": "I want cold water.",
+          "output": "I want cold water.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 108,
+          "category": "everyday",
+          "glosses": "PLEASE TURN OFF TV",
+          "reference": "Please turn off the TV.",
+          "output": "Please turn off the TV.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 109,
+          "category": "everyday",
+          "glosses": "I LOVE YOU",
+          "reference": "I love you.",
+          "output": "I love you.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 110,
+          "category": "everyday",
+          "glosses": "MY CAT BLACK",
+          "reference": "My cat is black.",
+          "output": "My cat is black.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 111,
+          "category": "complex",
+          "glosses": "FINISH WILL RAIN TOMORROW PICNIC WILL CANCELL",
+          "reference": "If it rains tomorrow, the picnic will be cancelled.",
+          "output": "The picnic will be cancelled because it will rain tomorrow.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.5263,
+          "exact": false
+        },
+        {
+          "id": 112,
+          "category": "complex",
+          "glosses": "I WANT LEARN BSL BECAUSE MY FRIEND DEAF",
+          "reference": "I want to learn BSL because my friend is deaf.",
+          "output": "I want to learn BSL because my friend is deaf.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 113,
+          "category": "complex",
+          "glosses": "FINISH WOMAN OVER THERE USED MY TEACHER",
+          "reference": "That woman over there used to be my teacher.",
+          "output": "The woman over there has finished using my teacher.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.6667,
+          "exact": false
+        },
+        {
+          "id": 114,
+          "category": "complex",
+          "glosses": "FINISH TRAIN CANCELL I TOOK BUS",
+          "reference": "The train was cancelled, so I took the bus.",
+          "output": "After the train was cancelled, I took the bus.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8889,
+          "exact": false
+        },
+        {
+          "id": 115,
+          "category": "complex",
+          "glosses": "WILL WE WILL MEET PUB WORK",
+          "reference": "We will meet at the pub after work.",
+          "output": "Will we meet at the pub after work?",
+          "provider": "cerebras",
+          "rougeL_f1": 0.875,
+          "exact": false
+        },
+        {
+          "id": 116,
+          "category": "complex",
+          "glosses": "FINISH I FINISH READE BOOK YOU GAVE ME",
+          "reference": "I have finished reading the book you gave me.",
+          "output": "I have finished reading the book you gave me.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 117,
+          "category": "complex",
+          "glosses": "I THINK SHE RIGHT",
+          "reference": "I think she is right.",
+          "output": "I think she is right.",
+          "provider": "cerebras",
+          "rougeL_f1": 1.0,
+          "exact": true
+        },
+        {
+          "id": 118,
+          "category": "complex",
+          "glosses": "WASH YOUR HAND YOU EAT",
+          "reference": "Wash your hands before you eat.",
+          "output": "You wash your hands before you eat.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.9231,
+          "exact": false
+        },
+        {
+          "id": 119,
+          "category": "complex",
+          "glosses": "FINISH DEAF PEOPLE NEED INTERPRETER HOSPITAL",
+          "reference": "Deaf people need interpreters at the hospital.",
+          "output": "In the end, deaf people need an interpreter at the hospital.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.7778,
+          "exact": false
+        },
+        {
+          "id": 120,
+          "category": "complex",
+          "glosses": "WILL I WILL TEXT YOU WHEN I ARRIVE",
+          "reference": "I'll text you when I arrive.",
+          "output": "I will text you when I arrive.",
+          "provider": "cerebras",
+          "rougeL_f1": 0.8571,
+          "exact": false
+        }
+      ]
+    }
+  }
+}
