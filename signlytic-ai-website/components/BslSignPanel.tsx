@@ -115,6 +115,11 @@ function setCachedGlosses(text: string, glosses: string) {
 
 export default function BslSignPanel() {
   const [visible, setVisible] = useState(false);
+  // Set the first time the panel opens, and never cleared. Closing hides the
+  // panel rather than removing it, because each renderer keeps drawing on the
+  // canvas it was created with: a removed canvas left the panel blank the
+  // second time it was opened.
+  const [opened, setOpened] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [mode, setMode] = useState<"2d" | "3d">(DEFAULT_MODE);
   const [status, setStatus] = useState("");
@@ -214,6 +219,7 @@ export default function BslSignPanel() {
     if (busyRef.current) return;
     busyRef.current = true;
     lastFocusRef.current = document.activeElement;
+    setOpened(true);
     setVisible(true);
     setSentence(text);
     setGlossList([]);
@@ -340,12 +346,13 @@ export default function BslSignPanel() {
     }
   };
 
-  if (!visible) return null;
+  if (!opened) return null;
 
   const frameH = expanded ? "h-[420px] sm:h-[460px]" : "h-[190px] sm:h-[210px]";
 
   return (
     <div
+      hidden={!visible}
       role="dialog"
       aria-modal="false"
       aria-label="British Sign Language translation player"
