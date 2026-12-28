@@ -755,10 +755,37 @@ btn3d.addEventListener('click', () => {
 });
 
 // ─── Message listener ─────────────────────────────────────────────────────────
+// The content script's messages and a web page's messages both arrive from
+// window.parent with the page's origin, so neither source nor origin tells
+// them apart. The content script left a secret token in extension storage,
+// under the key in this page's URL hash; only messages carrying it are obeyed.
+const FRAME_KEY = location.hash.slice(1);
+let frameToken = null;   // null until the storage read finishes
+let tokenRead  = false;
+const earlyMessages = [];
+if (FRAME_KEY.startsWith('frameToken:')) {
+  chrome.storage.local.get(FRAME_KEY, (stored) => {
+    frameToken = (stored && stored[FRAME_KEY]) || null;
+    tokenRead = true;
+    chrome.storage.local.remove(FRAME_KEY);
+    earlyMessages.splice(0).forEach(handleMessage);
+  });
+} else {
+  tokenRead = true; // no key: nothing will be accepted
+}
+
 window.addEventListener('message', (event) => {
   const msg = event.data;
   if (!msg?.type) return;
+  if (!tokenRead) {
+    if (earlyMessages.length < 50) earlyMessages.push(msg);
+    return;
+  }
+  handleMessage(msg);
+});
 
+function handleMessage(msg) {
+  if (!frameToken || msg.token !== frameToken) return;
   switch (msg.type) {
     case 'INIT': {
       applySettings(msg.settings || {});
@@ -816,4 +843,4 @@ window.addEventListener('message', (event) => {
       showCaptionToast(msg.source);
       break;
   }
-});
+}

@@ -10,3 +10,7 @@ public/signs/
 # Avatar models are served from the private signlytic-avatar-assets repo via
 # /api/avatar. Keep local copies out of this repo's history.
 public/bsl/*.glb
+
+# Next.js 16.5+ writes this file on every `next dev` run. It is tool output,
+# not project documentation.
+AGENTS.md

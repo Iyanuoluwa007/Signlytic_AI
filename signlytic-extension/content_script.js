@@ -29,6 +29,17 @@ let settings = {};
 let activeSource = null;       // 'captions' | 'mic' | null
 let lastSentText = '';         // debounce - avoid re-sending same sentence
 let debounceTimer = null;
+// Messages between this script and the panel travel by window.postMessage,
+// which the web page can also use. Each panel gets a secret token, handed to
+// it through extension storage (which pages cannot read), and only the
+// panel's own window may send commands back.
+let frameToken = null;
+let frameKey = null;
+function randomHex(bytes) {
+  const a = new Uint8Array(bytes);
+  crypto.getRandomValues(a);
+  return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+}
 // - Initialise -
 function safeMessage(msg, cb) {
   try { chrome.runtime.sendMessage(msg, cb); } catch (_) {}
@@ -94,6 +105,9 @@ function applyIframePos() {
 // Module-level message listener -- always active, single registration
 window.addEventListener('message', (e) => {
   if (!e.data?.type || !overlayFrame) return;
+  // Only the panel itself may send these. A web page can post to this window
+  // too, and must not be able to close, move or exclude the panel.
+  if (e.source !== overlayFrame.contentWindow) return;
   if (e.data.type === 'PANEL_BOUNDS') {
     const { w, h } = e.data.bounds;
     if (w > 50) {
@@ -134,14 +148,15 @@ window.addEventListener('message', (e) => {
 });
 function injectOverlay() {
   if (overlayFrame) return;
-  if (document.getElementById('signlytic-overlay-frame')) {
-    overlayFrame = document.getElementById('signlytic-overlay-frame');
-    return;
-  }
-  const url = chrome.runtime.getURL('overlay/overlay.html');
+  // A panel left by an earlier copy of this script (after an extension
+  // update) does not know this copy's token, so replace it.
+  const stale = document.getElementById('signlytic-overlay-frame');
+  if (stale) stale.remove();
+  frameKey = 'frameToken:' + randomHex(8);
+  frameToken = randomHex(16);
+  const url = chrome.runtime.getURL('overlay/overlay.html') + '#' + frameKey;
   const iframe = document.createElement('iframe');
   iframe.id = 'signlytic-overlay-frame';
-  iframe.src = url;
   // Default: bottom-right, 420x420
   const defW = 432, defH = 432;
   if (iframeTop  < 0) iframeTop  = window.innerHeight - defH - 10;
@@ -159,18 +174,29 @@ function injectOverlay() {
     bottom:        'auto',
     right:         'auto',
   });
-  document.documentElement.appendChild(iframe);
   overlayFrame = iframe;
   iframe.addEventListener('load', () => {
+    if (overlayFrame !== iframe) return;
     postToOverlay({ type: 'INIT', settings });
     safeMessage({ type: 'OVERLAY_READY' });
     // Small delay so page CC DOM (YouTube etc) has time to initialise
     setTimeout(() => startCaptionDetection(), 1500);
   });
+  // The token must be in storage before the panel loads and looks for it.
+  chrome.storage.local.set({ [frameKey]: frameToken }, () => {
+    if (overlayFrame !== iframe) return; // removed while the token was saved
+    iframe.src = url;
+    document.documentElement.appendChild(iframe);
+  });
 }
 function removeOverlay() {
   stopCaptionDetection();
   stopMic();
+  if (frameKey) {
+    try { chrome.storage.local.remove(frameKey); } catch (_) {}
+    frameKey = null;
+    frameToken = null;
+  }
   if (overlayFrame) {
     overlayFrame.remove();
     overlayFrame = null;
@@ -180,7 +206,7 @@ function removeOverlay() {
 // - Post message to overlay iframe -
 function postToOverlay(data) {
   if (!overlayFrame?.contentWindow) return;
-  overlayFrame.contentWindow.postMessage(data, chrome.runtime.getURL('/'));
+  overlayFrame.contentWindow.postMessage({ ...data, token: frameToken }, chrome.runtime.getURL('/'));
 }
 // - Caption detection (MutationObserver) -
 // Sites where falling back to the microphone makes sense: video sites, where
