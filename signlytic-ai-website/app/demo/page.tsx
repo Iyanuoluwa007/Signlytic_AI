@@ -7,9 +7,9 @@ import ContributeSection from "@/components/ContributeSection";
 // The local system, released from the main repo on its own version stream. The
 // browser extension and the desktop app ship from the overlay repo and move
 // independently, so their versions are deliberately not tied to this one.
-const LOCAL_VERSION = "v1.4.1";
+const LOCAL_VERSION = "v1.4.2";
 const LOCAL_RELEASE_URL =
-  "https://github.com/Iyanuoluwa007/Signlytic_AI/releases/tag/v1.4.1";
+  "https://github.com/Iyanuoluwa007/Signlytic_AI/releases/tag/v1.4.2";
 
 /* =========================================
    LOCAL FALLBACK DICTIONARIES
