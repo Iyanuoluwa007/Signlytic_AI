@@ -664,6 +664,9 @@ test("captions: YouTube's own settings notice is not signed", () => {
   const { sandbox } = openPage();
   assert.equal(sandbox.cleanCaptionText("English (auto-generated) Click for settings"), "");
   assert.equal(sandbox.cleanCaptionText("English Click for settings so we begin"), "so we begin");
+  // As YouTube really writes it, with two spaces.
+  assert.equal(sandbox.cleanCaptionText("English Click  for settings"), "");
+  assert.equal(sandbox.cleanCaptionText("well\nEnglish (auto-generated)  Click  for settings then"), "well then");
 });
 
 test("Vimeo and Prime Video captions are recognised", () => {

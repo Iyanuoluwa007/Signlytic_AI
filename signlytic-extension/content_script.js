@@ -586,9 +586,10 @@ function stopMic() {
 // YouTube puts its own notice ("English (auto-generated) Click for
 // settings") in the caption box; it is not speech.
 function cleanCaptionText(text) {
+  // Spaces first: YouTube writes "Click  for settings", with two.
   return text
-    .replace(/(\S+\s+)?(\(auto-generated\)\s+)?Click for settings/gi, ' ')
     .replace(/\s+/g, ' ')
+    .replace(/(\S+ )?(\(auto-generated\) )?Click for settings ?/gi, '')
     .trim();
 }
 // Auto-generated captions grow a word at a time ("HELLO", "HELLO AND",

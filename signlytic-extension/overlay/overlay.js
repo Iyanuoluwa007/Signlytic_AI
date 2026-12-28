@@ -66,6 +66,8 @@ function applyMode(mode, forceReload = true) {
   renderMode = mode;
 
   if (mode === '2d') {
+    // Captions queue up in 3D, so a hidden avatar would sign on for minutes.
+    stopAvatar();
     btn2d.classList.add('active');
     btn3d.classList.remove('active');
     canvas2d.style.display   = 'block';
@@ -82,6 +84,13 @@ function applyMode(mode, forceReload = true) {
     genderBadge.textContent    = settings.avatarGender || 'male';
     if (forceReload || !avatarLoaded) load3DAvatar();
   }
+}
+
+// Stops the 3D avatar part-way, leaving its panel as it is between captions.
+function stopAvatar() {
+  if (!avatarRenderer) return;
+  avatarRenderer.stopQueue();
+  document.getElementById('avatar-waiting').style.display = 'block';
 }
 
 // ─── 3D Avatar loading ────────────────────────────────────────────────────────
@@ -394,12 +403,17 @@ function append2dQueue(newSigns) {
   signQueue2d = signQueue2d.concat(newSigns);
   // Keep up with live speech: if more than MAX_PENDING signs are waiting,
   // drop the oldest waiting ones rather than fall minutes behind.
-  const pending = signQueue2d.length - current2dSign - 1;
-  if (pending > MAX_PENDING) {
-    const drop = pending - MAX_PENDING;
-    signQueue2d.splice(current2dSign + 1, drop);
-  }
-  // Append only NEW gloss tokens, don't rebuild the row
+  const dropped = Math.max(0, signQueue2d.length - current2dSign - 1 - MAX_PENDING);
+  signQueue2d.splice(current2dSign + 1, dropped);
+  appendGlossTokens(newSigns, current2dSign, dropped);
+  setStatus('signing', 'signing ' + signQueue2d.length + ' glosses');
+}
+
+// Adds the words of newly queued signs to the row without rebuilding it, and
+// removes the words of any waiting signs that were dropped. The highlight goes
+// by position, so a dropped sign's word left behind would put the highlight on
+// the wrong word from then on.
+function appendGlossTokens(newSigns, current, dropped) {
   const emptyEl = document.getElementById('gloss-empty');
   if (emptyEl) emptyEl.style.display = 'none';
   newSigns.forEach(s => {
@@ -409,7 +423,7 @@ function append2dQueue(newSigns) {
     glossRow.appendChild(span);
     glossTokenEls.push(span);
   });
-  setStatus('signing', 'signing ' + signQueue2d.length + ' glosses');
+  glossTokenEls.splice(current + 1, dropped).forEach((el) => el.remove());
 }
 
 // ─── Sign lookup ──────────────────────────────────────────────────────────────
@@ -525,7 +539,23 @@ async function loadSignFrames(gloss) {
 }
 
 // ─── Main translate handler ───────────────────────────────────────────────────
-async function handleTranslate(text, source) {
+// Signs are looked up as soon as each caption arrives, several at once, because
+// a lookup can take seconds. They are played strictly in the order the captions
+// came, so a slow lookup cannot let a later caption overtake an earlier one.
+let lastCaption = Promise.resolve();
+let queueCleared = 0;   // counts CLEAR_QUEUE, so captions still being looked up are dropped too
+function handleTranslate(text, source) {
+  const clearedBefore = queueCleared;
+  const lookup = lookUpSigns(text);
+  lastCaption = Promise.allSettled([lastCaption, lookup]).then(([, found]) => {
+    if (found.status === 'rejected') console.error('[Signlytic] Could not sign a caption:', found.reason);
+    else if (found.value && clearedBefore === queueCleared) playSigns(found.value, source);
+  });
+  return lastCaption;
+}
+
+// The signs for a sentence, or null if there is nothing to sign.
+async function lookUpSigns(text) {
   setStatus('translating', `translating: "${text.substring(0,30)}"`);
 
   let converter;
@@ -533,32 +563,35 @@ async function handleTranslate(text, source) {
     const modUrl = chrome.runtime.getURL('gloss/converter.js');
     converter = await import(modUrl);
   } catch (e) {
-    setStatus('error', 'converter load failed'); return;
+    setStatus('error', 'converter load failed'); return null;
   }
 
   const glosses = converter.textToGloss(text);
-  if (!glosses?.length) { setStatus('idle','no glosses produced'); return; }
+  if (!glosses?.length) { setStatus('idle','no glosses produced'); return null; }
 
-  const willAppend = source !== 'manual' && anim2dTimer;
-  if (!willAppend) renderGlosses(glosses, -1);
   setStatus('signing', `signing ${glosses.length} gloss${glosses.length>1?'es':''}`);
 
-  // Build frame queue
   // For signs with no pose data, hold fingerspell for 20 frames (~0.8s at 25fps)
   const FINGERSPELL_HOLD = 20;
-  const queue = [];
-  for (const gloss of glosses) {
+  return Promise.all(glosses.map(async (gloss) => {
     const frames = await loadSignFrames(gloss);
-    if (frames?.length) {
-      queue.push({ gloss, frames });
-    } else {
-      // Pad null so fingerspell shows for FINGERSPELL_HOLD frames
-      queue.push({ gloss, frames: Array(FINGERSPELL_HOLD).fill(null) });
-    }
-  }
+    return { gloss, frames: frames?.length ? frames : Array(FINGERSPELL_HOLD).fill(null) };
+  }));
+}
 
+function playSigns(queue, source) {
+  const glosses = queue.map((s) => s.gloss);
   if (renderMode === '3d' && avatarLoaded && avatarRenderer?.ready) {
-    // 3D playback
+    // Streaming (mic/captions/auto): sign it after what is already queued
+    if (source !== 'manual' && avatarRenderer.playing) {
+      const dropped = avatarRenderer.appendQueue(queue, MAX_PENDING);
+      appendGlossTokens(queue, avatarRenderer._signIdx, dropped);
+      return;
+    }
+    // Manual or first chunk: start fresh
+    if (anim2dTimer) stop2dAnimation();   // signs begun in 2D while the avatar loaded
+    renderGlosses(glosses, -1);
+    startGlossCleanup();
     placeholder.style.display = 'none';
     const aw = document.getElementById('avatar-waiting');
     if (aw) aw.style.display = 'none';
@@ -566,13 +599,14 @@ async function handleTranslate(text, source) {
     avatarRenderer.playQueue(
       queue,
       (idx) => setActiveGloss(idx),                      // onGlossChange
-      ()    => { setStatus('idle','idle'); avatarRenderer.resetPose(); const aw2=document.getElementById('avatar-waiting'); if(aw2)aw2.style.display='block'; } // onDone
+      ()    => { setStatus('idle','idle'); stopGlossCleanup(); avatarRenderer.resetPose(); const aw2=document.getElementById('avatar-waiting'); if(aw2)aw2.style.display='block'; } // onDone
     );
   } else if (source !== 'manual' && anim2dTimer) {
     // Streaming (mic/captions/auto): append to running queue
     append2dQueue(queue);
   } else {
     // Manual or first chunk: start fresh
+    renderGlosses(glosses, -1);
     play2dQueue(queue);
   }
 }
@@ -875,8 +909,9 @@ function handleMessage(msg) {
 
     case 'CLEAR_QUEUE':
       // The page moved on (a new video): stop signing the old one.
+      queueCleared++;
       stop2dAnimation();
-      if (avatarRenderer) avatarRenderer.stopQueue();
+      stopAvatar();
       renderGlosses([], -1);
       setStatus('listening', 'waiting for captions...');
       break;

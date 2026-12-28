@@ -620,6 +620,7 @@ class ThreeAvatarRenderer {
     this._frameIdx= 0;
     this._rafId   = null;
     this._onGlossChange = null;  // callback(idx)
+    this._letters = null;        // sprite spelling a word that has no sign
     this._onDone        = null;  // callback()
 
     // State
@@ -1485,11 +1486,89 @@ class ThreeAvatarRenderer {
     this._scheduleNextFrame();
   }
 
+  // True from playQueue until the last sign ends or stopQueue is called.
+  get playing() {
+    return this._signIdx < this._queue.length;
+  }
+
+  // Adds signs behind the ones being played, for live captions: calling
+  // playQueue again would cut the current sign off. At most maxWaiting signs
+  // wait; beyond that the oldest waiting ones are dropped, so signing keeps up
+  // with the speaker. Returns how many were dropped, or -1 if nothing is
+  // playing, when the caller should use playQueue.
+  appendQueue(signs, maxWaiting = Infinity) {
+    if (!this.playing) return -1;
+    const now = this._signIdx;
+    const waiting = this._queue.slice(now + 1).concat(signs);
+    const dropped = Math.max(0, waiting.length - maxWaiting);
+    // Signs already played keep their place, because the host counts by
+    // position, but let go of their frames: captions can run for hours.
+    this._queue = this._queue.slice(0, now)
+      .map((s) => ({ gloss: s.gloss, frames: [] }))
+      .concat(this._queue[now], waiting.slice(dropped));
+    return dropped;
+  }
+
+  // Spells a word over the avatar, for words with no sign data. Without this
+  // the avatar just stood still and the word was lost. Drawn inside the scene
+  // so every host (extension, website, desktop) gets it. Null hides it.
+  _showLetters(word) {
+    if (!this.scene || !this.camera) return;
+    if (!word) {
+      if (this._letters) this._letters.visible = false;
+      return;
+    }
+    const letters = Array.from(String(word).toUpperCase());
+    const CARD_W = 56, CARD_H = 80, GAP = 8;
+    const canvas = document.createElement('canvas');
+    canvas.width  = letters.length * (CARD_W + GAP) + GAP;
+    canvas.height = CARD_H + GAP * 2;
+    const ctx = canvas.getContext('2d');
+    ctx.font = '600 52px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2;
+    letters.forEach((letter, i) => {
+      const x = GAP + i * (CARD_W + GAP);
+      // Nearly solid, so the letters stay readable over the avatar's clothes
+      ctx.fillStyle = 'rgba(6,20,24,0.92)';
+      ctx.fillRect(x, GAP, CARD_W, CARD_H);
+      ctx.strokeStyle = '#5eead4';
+      ctx.strokeRect(x, GAP, CARD_W, CARD_H);
+      ctx.fillStyle = '#5eead4';
+      ctx.fillText(letter, x + CARD_W / 2, GAP + CARD_H / 2 + 2);
+    });
+
+    if (!this._letters) {
+      this._letters = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, depthWrite: false }));
+      this._letters.renderOrder = 10;
+      this.camera.add(this._letters);
+      this.scene.add(this.camera);   // children of the camera are drawn only if it is in the scene
+    }
+    const material = this._letters.material;
+    if (material.map) material.map.dispose();
+    material.map = new THREE.CanvasTexture(canvas);
+    material.map.encoding  = THREE.sRGBEncoding;
+    material.map.minFilter = THREE.LinearFilter;
+    material.needsUpdate = true;
+
+    // One unit in front of the camera, across the avatar's waist: clear of the
+    // face, and never wider than the view however long the word is.
+    const viewH = 2 * Math.tan(this.camera.fov * Math.PI / 360);
+    const viewW = viewH * this.camera.aspect;
+    const shape = canvas.width / canvas.height;
+    const h = Math.min(viewH * 0.2, viewW * 0.94 / shape);
+    this._letters.scale.set(h * shape, h, 1);
+    this._letters.position.set(0, -viewH * 0.3, -1);
+    this._letters.visible = true;
+  }
+
   stopQueue() {
     clearTimeout(this._playTimer);
     this._playTimer = null;
     this._paused = false;
     this._queue = [];
+    this._showLetters(null);
     this.resetPose();
   }
 
@@ -1518,8 +1597,9 @@ class ThreeAvatarRenderer {
     if (!sign) { this._onDone && this._onDone(); return; }
 
     // Notify gloss change
-    if (this._frameIdx === 0 && this._onGlossChange) {
-      this._onGlossChange(this._signIdx);
+    if (this._frameIdx === 0) {
+      this._showLetters(sign.frames.some(Boolean) ? null : sign.gloss);
+      if (this._onGlossChange) this._onGlossChange(this._signIdx);
     }
 
     // Apply frame
@@ -1531,6 +1611,7 @@ class ThreeAvatarRenderer {
       this._frameIdx = 0;
       this._signIdx++;
       if (this._signIdx >= this._queue.length) {
+        this._showLetters(null);
         this._onDone && this._onDone();
         this.resetPose();
         return;
