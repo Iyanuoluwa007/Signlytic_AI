@@ -15,6 +15,11 @@ const GH_PAT = process.env.SIGNS_GITHUB_PAT!;
 // Cache TTL: 7 days (signs don't change often)
 const CACHE_TTL = 7 * 24 * 60 * 60;
 
+// Change this whenever the sign data is replaced, so the cache starts afresh
+// instead of serving the old frames until they expire. v2: hands re-detected
+// in 3,083 signs (signlytic-signs-data 3b7409f).
+const CACHE_PREFIX = "sign:v2:";
+
 // --- Redis helpers ---
 async function kvGet(key: string): Promise<string | null> {
   try {
@@ -88,7 +93,7 @@ export async function GET(
   }
 
   // 1. Check Redis cache
-  const cached = await kvGet(`sign:${key}`);
+  const cached = await kvGet(`${CACHE_PREFIX}${key}`);
   if (cached) {
     return new NextResponse(cached, {
       status: 200,
@@ -126,7 +131,7 @@ export async function GET(
   const data = result.data;
 
   // 3. Cache in Redis (async, don't block response)
-  kvSet(`sign:${key}`, data, CACHE_TTL);
+  kvSet(`${CACHE_PREFIX}${key}`, data, CACHE_TTL);
 
   return new NextResponse(data, {
     status: 200,
