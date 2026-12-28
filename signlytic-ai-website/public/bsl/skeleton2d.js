@@ -1,10 +1,10 @@
 // Signlytic 2D skeleton renderer.
 //
 // Shared by the browser extension overlay and the website BSL panel so both
-// draw from one implementation. Depends on window.PoseNormaliser from
-// avatar3d.js, which must be loaded first. Deliberately does NOT depend on
-// Three.js: 2D mode must work without downloading the WebGL engine or the
-// avatar model.
+// draw from one implementation. Depends on window.PoseNormaliser and
+// window.frameDelay from avatar3d.js, which must be loaded first. Deliberately
+// does NOT depend on Three.js: 2D mode must work without downloading the WebGL
+// engine or the avatar model.
 //
 // Exposes the same playback surface as ThreeAvatarRenderer (playQueue /
 // stopQueue / pause / resume / speed) so a host can swap between them.
@@ -26,7 +26,7 @@ const SK2D = {
   HAND:     '#34d399',
   ACCENT:   'rgba(14,124,107,0.2)',
   ACCENT_B: 'rgba(94,234,212,0.4)',
-  MUTED:    '#3d4a5c',
+  MUTED:    '#8290a3',
   FPS:      25,
 };
 
@@ -213,7 +213,7 @@ class SkeletonRenderer2D {
 
   _schedule() {
     const fps = SK2D.FPS * (this.speed || 1.0);
-    this._timer = setTimeout(() => this._tick(), 1000 / fps);
+    this._timer = setTimeout(() => this._tick(), window.frameDelay(this, fps));
   }
 
   _tick() {

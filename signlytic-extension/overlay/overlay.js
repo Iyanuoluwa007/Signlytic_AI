@@ -41,8 +41,8 @@ let avatarLoaded   = false;
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 function applySettings(s) {
+  const newSpeed = (s.signSpeed || 1.0) !== (settings.signSpeed || 1.0);
   settings = s;
-  renderMode = s.renderMode || '2d';
 
   // Tell parent content_script to snap iframe to requested corner
   try {
@@ -57,23 +57,28 @@ function applySettings(s) {
   const w = widthMap[s.size || 'medium'];
   canvas2d.width = w;
 
-  applyMode(renderMode, false); // don't reload avatar on every settings update
+  applyMode(s.renderMode || '2d', false); // don't reload avatar on every settings update
 
   if (avatarRenderer) avatarRenderer.speed = s.signSpeed || 1.0;
+  if (newSpeed && anim2dTimer) sign2d(signQueue2d.slice(current2dSign));
 }
 
 function applyMode(mode, forceReload = true) {
+  const from3d = renderMode === '3d';
   renderMode = mode;
 
   if (mode === '2d') {
-    // Captions queue up in 3D, so a hidden avatar would sign on for minutes.
+    // Carry on in 2D with what the avatar had left to sign, and stop the
+    // avatar: hidden, it would sign on for minutes.
+    const left = from3d && avatarRenderer ? avatarRenderer.remaining : [];
     stopAvatar();
     btn2d.classList.add('active');
     btn3d.classList.remove('active');
     canvas2d.style.display   = 'block';
     canvas3dCont.style.display = 'none';
     genderBadge.style.display  = 'none';
-    stop2dAnimation();
+    if (left.length) sign2d(left);
+    else if (!anim2dTimer) stop2dAnimation();
   } else {
     btn3d.classList.add('active');
     btn2d.classList.remove('active');
@@ -97,18 +102,21 @@ function stopAvatar() {
 let avatarLoadPromise = null;
 // Clicking 3D again, or changing a setting, during the first download
 // started a second download over the first and reported a failure.
-function load3DAvatar(forceGender) {
+function load3DAvatar() {
   if (avatarLoadPromise) return avatarLoadPromise;
-  avatarLoadPromise = loadAvatarOnce(forceGender).finally(() => { avatarLoadPromise = null; });
+  avatarLoadPromise = loadAvatarOnce().finally(() => { avatarLoadPromise = null; });
   return avatarLoadPromise;
 }
 
-async function loadAvatarOnce(forceGender) {
-  const gender = forceGender || settings.avatarGender || 'male';
+const chosenGender = () => settings.avatarGender || 'male';
+
+async function loadAvatarOnce() {
+  let gender = chosenGender();
 
   // Already loaded? Skip.
   if (avatarRenderer && avatarLoaded && avatarRenderer.gender === gender) {
     setStatus('listening', 'avatar ready');
+    moveSigningTo3d();
     return;
   }
 
@@ -122,33 +130,41 @@ async function loadAvatarOnce(forceGender) {
     avatarRenderer.initScene();
   }
 
-  // Show loading state
+  avatarLoaded = false;
   avatarLoading.classList.add('visible');
-  loadingLabel.textContent = `loading ${gender} avatar...`;
-  loadingBar.style.width   = '0%';
-  setStatus('loading', `loading ${gender} avatar...`);
-
-  const success = await avatarRenderer.load((progress) => {
-    loadingBar.style.width = Math.round(progress * 100) + '%';
-    loadingLabel.textContent = `loading ${gender} avatar... ${Math.round(progress * 100)}%`;
-  });
-
+  let success;
+  // Goes round again if the other avatar was chosen during the download.
+  do {
+    gender = chosenGender();
+    genderBadge.textContent  = gender;
+    loadingLabel.textContent = `loading ${gender} avatar...`;
+    loadingBar.style.width   = '0%';
+    setStatus('loading', `loading ${gender} avatar...`);
+    success = await avatarRenderer.changeGender(gender, (progress) => {
+      loadingBar.style.width = Math.round(progress * 100) + '%';
+      loadingLabel.textContent = `loading ${gender} avatar... ${Math.round(progress * 100)}%`;
+    });
+  } while (gender !== chosenGender());
   avatarLoading.classList.remove('visible');
 
   if (success) {
     avatarLoaded = true;
-    genderBadge.textContent = gender;
     setStatus('listening', 'avatar ready');
+    moveSigningTo3d();
   } else {
-    setStatus('error', 'avatar load failed, check the CDN');
-    showAvatarError();
+    // Show the 2D skeleton rather than an empty panel. The 3D choice stays
+    // saved, so it is tried again next time.
+    if (renderMode === '3d') applyMode('2d');
+    setStatus('error', '3D avatar could not be loaded, using 2D');
   }
 }
 
-function showAvatarError() {
-  avatarLoading.classList.add('visible');
-  loadingLabel.textContent = 'load failed, check README';
-  loadingBar.style.width = '0%';
+// Carries on in 3D with what was being signed in 2D.
+function moveSigningTo3d() {
+  if (renderMode !== '3d' || !anim2dTimer) return;
+  const left = signQueue2d.slice(current2dSign);
+  stop2dAnimation();
+  sign3d(left);
 }
 
 // ─── Status helpers ───────────────────────────────────────────────────────────
@@ -290,7 +306,7 @@ function drawFingerspell(gloss) {
 
   // Label
   ctx2d.font = '10px JetBrains Mono, monospace';
-  ctx2d.fillStyle = '#3d4a5c';
+  ctx2d.fillStyle = '#8290a3';
   ctx2d.textAlign = 'center';
   ctx2d.fillText('fingerspell', W / 2, H - 8);
 }
@@ -580,7 +596,6 @@ async function lookUpSigns(text) {
 }
 
 function playSigns(queue, source) {
-  const glosses = queue.map((s) => s.gloss);
   if (renderMode === '3d' && avatarLoaded && avatarRenderer?.ready) {
     // Streaming (mic/captions/auto): sign it after what is already queued
     if (source !== 'manual' && avatarRenderer.playing) {
@@ -589,26 +604,33 @@ function playSigns(queue, source) {
       return;
     }
     // Manual or first chunk: start fresh
-    if (anim2dTimer) stop2dAnimation();   // signs begun in 2D while the avatar loaded
-    renderGlosses(glosses, -1);
-    startGlossCleanup();
-    placeholder.style.display = 'none';
-    const aw = document.getElementById('avatar-waiting');
-    if (aw) aw.style.display = 'none';
-    avatarRenderer.speed = settings.signSpeed || 1.0;
-    avatarRenderer.playQueue(
-      queue,
-      (idx) => setActiveGloss(idx),                      // onGlossChange
-      ()    => { setStatus('idle','idle'); stopGlossCleanup(); avatarRenderer.resetPose(); const aw2=document.getElementById('avatar-waiting'); if(aw2)aw2.style.display='block'; } // onDone
-    );
+    sign3d(queue);
   } else if (source !== 'manual' && anim2dTimer) {
     // Streaming (mic/captions/auto): append to running queue
     append2dQueue(queue);
   } else {
     // Manual or first chunk: start fresh
-    renderGlosses(glosses, -1);
-    play2dQueue(queue);
+    sign2d(queue);
   }
+}
+
+function sign2d(queue) {
+  renderGlosses(queue.map((s) => s.gloss), -1);
+  play2dQueue(queue);
+}
+
+function sign3d(queue) {
+  renderGlosses(queue.map((s) => s.gloss), -1);
+  startGlossCleanup();
+  placeholder.style.display = 'none';
+  const aw = document.getElementById('avatar-waiting');
+  if (aw) aw.style.display = 'none';
+  avatarRenderer.speed = settings.signSpeed || 1.0;
+  avatarRenderer.playQueue(
+    queue,
+    (idx) => setActiveGloss(idx),                      // onGlossChange
+    ()    => { setStatus('idle','idle'); stopGlossCleanup(); avatarRenderer.resetPose(); if (aw) aw.style.display = 'block'; } // onDone
+  );
 }
 
 // ─── Drag to reposition (moves iframe via parent postMessage) ─────────────────
@@ -870,22 +892,11 @@ function handleMessage(msg) {
     }
 
     case 'SETTINGS_CHANGED': {
-      const prev = settings.avatarGender;
       applySettings(msg.settings || {});
       showManualInput((msg.settings?.captionSource || 'auto') === 'manual');
-      // Reload avatar if gender changed while in 3D mode
-      if (renderMode === '3d' && msg.settings?.avatarGender !== prev && avatarRenderer && !avatarLoadPromise) {
-        avatarLoaded = false;
-        avatarRenderer.changeGender(msg.settings.avatarGender, (p) => {
-          loadingBar.style.width = Math.round(p*100)+'%';
-        }).then(ok => {
-          avatarLoading.classList.remove('visible');
-          if (ok) { avatarLoaded=true; genderBadge.textContent=msg.settings.avatarGender; }
-          else showAvatarError();
-        });
-        avatarLoading.classList.add('visible');
-        genderBadge.textContent = msg.settings.avatarGender;
-      }
+      // The other avatar was chosen. If one is still downloading, the download
+      // in progress notices the change when it finishes.
+      if (renderMode === '3d' && avatarRenderer && avatarRenderer.gender !== chosenGender()) load3DAvatar();
       break;
     }
 

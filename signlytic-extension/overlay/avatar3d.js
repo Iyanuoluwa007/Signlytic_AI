@@ -578,12 +578,74 @@ async function glbCacheDeleteLegacy(gender) {
   } catch {}
 }
 
+// Resolves once the copy is gone, or could not be deleted. False if not deleted.
+async function glbCacheDelete(key) {
+  try {
+    const db = await openGlbDB();
+    return await new Promise((res) => {
+      const tx = db.transaction('glb', 'readwrite');
+      tx.objectStore('glb').delete(key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = tx.onabort = () => res(false);
+    });
+  } catch { return false; }
+}
+
 async function glbCacheSet(key, arrayBuffer) {
   try {
     const db = await openGlbDB();
     const tx  = db.transaction('glb','readwrite');
     tx.objectStore('glb').put({ key, data: arrayBuffer });
   } catch {}
+}
+
+// Downloads the model. A download can go quiet without ever failing, which left
+// the panel on "loading" for good, so one that has almost stopped is given up
+// and tried once more. A second try usually takes under a second.
+const STALL_MS    = 10000;        // this long ...
+const STALL_BYTES = 128 * 1024;   // ... to bring this much
+async function downloadModel(url, onProgress, lastTry = false) {
+  const stop = new AbortController();
+  let timer;
+  const watch = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), STALL_MS); };
+  watch();
+  try {
+    const res = await fetch(url, { signal: stop.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const total = parseInt(res.headers.get('content-length') || '0', 10);
+    const reader = res.body.getReader();
+    const chunks = [];
+    let received = 0;
+    let counted  = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+      if (received - counted >= STALL_BYTES) { counted = received; watch(); }
+      if (onProgress && total) onProgress(received / total);
+    }
+    return await new Blob(chunks).arrayBuffer();
+  } catch (err) {
+    if (!stop.signal.aborted || lastTry) throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+  return downloadModel(url, onProgress, true);
+}
+
+// How long to wait before drawing a player's next frame. Timed from when the last
+// frame was due, not from when it was drawn: waiting a full frame after each
+// drawing added the drawing time to every frame, and signing ran 20% slow.
+// Starts afresh after a pause, or if it has fallen well behind.
+function frameDelay(player, fps) {
+  const period = 1000 / fps;
+  const now = Date.now();
+  player._frameDue = (player._frameDue || now) + period;
+  if (player._frameDue > now + period || player._frameDue < now - 200) player._frameDue = now + period;
+  return Math.max(0, player._frameDue - now);
 }
 
 // ÔöÇÔöÇÔöÇ ThreeAvatarRenderer ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
@@ -677,6 +739,8 @@ class ThreeAvatarRenderer {
     const loop = () => {
       this._rafId = requestAnimationFrame(loop);
       const delta = this.clock.getDelta();
+      if (!this.canvas.clientWidth) return;   // hidden: nothing to draw
+      this._fitToParent();
       if (this.mixer) this.mixer.update(delta);
       this.renderer.render(this.scene, this.camera);
     };
@@ -693,28 +757,12 @@ class ThreeAvatarRenderer {
 
     // 1. Try IDB cache
     let arrayBuffer = await glbCacheGet(cacheKey);
+    const fromCache = !!arrayBuffer;
 
     // 2. Fetch from GitHub CDN
     if (!arrayBuffer) {
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const total = parseInt(res.headers.get('content-length') || '0', 10);
-        const reader = res.body.getReader();
-        const chunks = [];
-        let received = 0;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          received += value.length;
-          if (onProgress && total) onProgress(received / total);
-        }
-
-        const blob = new Blob(chunks);
-        arrayBuffer = await blob.arrayBuffer();
+        arrayBuffer = await downloadModel(url, onProgress);
         glbCacheSet(cacheKey, arrayBuffer);
         // The superseded model is dead weight, and it is large.
         // Drop it once its replacement is safely stored.
@@ -729,7 +777,7 @@ class ThreeAvatarRenderer {
     }
 
     // 3. Parse with GLTFLoader
-    return new Promise((resolve) => {
+    const loaded = await new Promise((resolve) => {
       const loader = new THREE.GLTFLoader();
       loader.parse(arrayBuffer, '', (gltf) => {
         this._onGLTFLoaded(gltf);
@@ -738,7 +786,17 @@ class ThreeAvatarRenderer {
         console.error('[Signlytic 3D] GLTFLoader parse error:', err);
         resolve(false);
       });
+    }).catch((err) => {   // thrown, not reported, when the file is not a model at all
+      console.error('[Signlytic 3D] Not a readable model:', err);
+      return false;
     });
+    if (loaded) return true;
+
+    // A damaged model. Delete the saved copy, or it would fail every time from
+    // now on, and if that copy is what failed, download a fresh one.
+    this.loading = false;
+    const deleted = await glbCacheDelete(cacheKey);
+    return fromCache && deleted ? this.load(onProgress) : false;
   }
 
   // ÔöÇÔöÇ GLTF loaded handler ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
@@ -1491,6 +1549,11 @@ class ThreeAvatarRenderer {
     return this._signIdx < this._queue.length;
   }
 
+  // The sign being played and those after it, for carrying on in another renderer.
+  get remaining() {
+    return this._queue.slice(this._signIdx);
+  }
+
   // Adds signs behind the ones being played, for live captions: calling
   // playQueue again would cut the current sign off. At most maxWaiting signs
   // wait; beyond that the oldest waiting ones are dropped, so signing keeps up
@@ -1587,7 +1650,7 @@ class ThreeAvatarRenderer {
 
   _scheduleNextFrame() {
     const FPS = PLAYBACK_FPS * (this.speed || 1.0);
-    this._playTimer = setTimeout(() => this._tick(), 1000 / FPS);
+    this._playTimer = setTimeout(() => this._tick(), frameDelay(this, FPS));
   }
 
   _tick() {
@@ -1634,17 +1697,39 @@ class ThreeAvatarRenderer {
     this.restWorldQ = null;
     this.rig        = null;
 
-    if (this.model) {
-      this.scene.remove(this.model);
-      this.model = null;
-    }
-
+    this._disposeModel();
     return this.load(onProgress);
   }
 
+  // Removing a model from the scene leaves its shapes and textures in graphics
+  // memory, so each one has to be released.
+  _disposeModel() {
+    if (!this.model) return;
+    this.scene.remove(this.model);
+    this.model.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.geometry.dispose();
+      if (obj.skeleton) obj.skeleton.dispose();
+      for (const material of [].concat(obj.material)) {
+        for (const value of Object.values(material)) if (value && value.isTexture) value.dispose();
+        material.dispose();
+      }
+    });
+    this.model = null;
+  }
+
   // ÔöÇÔöÇ Resize handler ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+  // Follows the size of the box the canvas is in, however it came to change.
+  _fitToParent() {
+    const box = this.canvas.parentElement;
+    const w = box?.clientWidth, h = box?.clientHeight;
+    if (w && h && (w !== this._width || h !== this._height)) this.resize(w, h);
+  }
+
   resize(w, h) {
     if (!this.renderer || !this.camera) return;
+    this._width  = w;
+    this._height = h;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -1654,17 +1739,18 @@ class ThreeAvatarRenderer {
   destroy() {
     this.stopQueue();
     if (this._rafId) cancelAnimationFrame(this._rafId);
+    this._disposeModel();
     if (this.renderer) {
       this.renderer.dispose();
       this.renderer = null;
     }
     this.scene  = null;
     this.camera = null;
-    this.model  = null;
   }
 }
 
 // Export to window for overlay.js
 window.ThreeAvatarRenderer = ThreeAvatarRenderer;
+window.frameDelay = frameDelay;
 // Shared so the 2D renderer normalises through the same implementation
 window.PoseNormaliser = PoseNormaliser;

@@ -117,14 +117,18 @@ function applyIframePos() {
   overlayFrame.style.right  = 'auto';
 }
 let panelCorner = null;
+// Signlytic's own website has its signing panel in the bottom-right corner and
+// its BSL switch in the bottom-left. There, sit on the left, above the switch.
+const OWN_SITE = window.location.hostname === 'signlytic-ai-website.vercel.app';
 function snapToCorner(position) {
   if (!overlayFrame) return;
+  if (OWN_SITE && position === 'bottom-right') position = 'bottom-left';
   const vw = window.innerWidth, vh = window.innerHeight;
   const iw = overlayFrame.offsetWidth  || 432;
   const ih = overlayFrame.offsetHeight || 432;
   switch (position) {
     case 'bottom-right': iframeTop = vh-ih-10; iframeLeft = vw-iw-10; break;
-    case 'bottom-left':  iframeTop = vh-ih-10; iframeLeft = 10;       break;
+    case 'bottom-left':  iframeTop = vh-ih-(OWN_SITE ? 56 : 10); iframeLeft = 10; break;
     case 'top-right':    iframeTop = 10;        iframeLeft = vw-iw-10; break;
     case 'top-left':     iframeTop = 10;        iframeLeft = 10;       break;
   }
