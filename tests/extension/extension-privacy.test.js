@@ -62,6 +62,7 @@ function fakeClock() {
 // settings, and reports what it did.
 function openPage({
   host = "example.org",
+  pathname = "/",
   settings = { enabled: true, captionSource: "auto" },
   excludedSites = [],
   captionsOnPage = false,
@@ -148,7 +149,7 @@ function openPage({
     },
   };
   sandbox.window = {
-    location: { hostname: host },
+    location: { hostname: host, pathname },
     innerHeight: 800,
     innerWidth: 1200,
     addEventListener: (event, fn) => { if (event === "message") windowListeners.push(fn); },
@@ -250,12 +251,28 @@ test("Auto mode on an ordinary website never starts the microphone", () => {
 });
 
 test("Auto mode on a video site falls back to the microphone after the 5 second countdown", () => {
-  for (const host of ["www.youtube.com", "www.bbc.co.uk", "www.netflix.com", "www.channel4.com"]) {
-    const { page, wait } = openPage({ host, settings: ON_AUTO });
+  for (const [host, pathname] of [
+    ["www.youtube.com", "/watch"], ["www.bbc.co.uk", "/iplayer/episode/x"], ["www.netflix.com", "/watch/1"],
+    ["www.channel4.com", "/programmes/x"], ["www.amazon.co.uk", "/gp/video/detail/x"],
+  ]) {
+    const { page, wait } = openPage({ host, pathname, settings: ON_AUTO });
     wait(1500 + 4900); // panel load delay, then just short of 5 seconds
     assert.equal(page.micStarts, 0, `${host}: microphone started early`);
     wait(1000);
     assert.equal(page.micStarts, 1, `${host}: microphone did not start`);
+  }
+});
+
+test("Auto mode never starts the microphone on shopping, news or lookalike sites", () => {
+  for (const [host, pathname] of [
+    ["www.amazon.co.uk", "/dp/B000000000"],   // Amazon shopping, not Prime Video
+    ["www.bbc.co.uk", "/news/uk-1"],          // BBC News, not iPlayer
+    ["youtube.com.example.net", "/watch"],    // a lookalike host
+    ["notnetflix.com", "/"],
+  ]) {
+    const { page, wait } = openPage({ host, pathname, settings: ON_AUTO });
+    wait(10 * 60_000);
+    assert.equal(page.micStarts, 0, `${host}${pathname}: microphone was started`);
   }
 });
 

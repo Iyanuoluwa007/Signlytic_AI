@@ -213,14 +213,25 @@ function postToOverlay(data) {
 // the sound of the programme is what needs signing. Auto mode uses the
 // microphone only here. On any other site the microphone is used only if the
 // user has chosen Microphone mode themselves.
-const MIC_FRIENDLY_HOSTS = [
-  'youtube.com', 'bbc.co.uk', 'netflix.com', 'amazon.',
-  'channel4.com', 'disneyplus.', 'tv.apple.com', 'vimeo.com',
-  'twitch.tv', 'dailymotion.com',
+// Hosts are matched exactly (or as a subdomain), so a lookalike such as
+// youtube.com.example.net does not count. On Amazon and the BBC only the
+// video pages count, not shopping or news.
+const MIC_FRIENDLY_SITES = [
+  { host: /(^|\.)youtube\.com$/ },
+  { host: /(^|\.)bbc\.co\.uk$/,     path: /^\/iplayer(\/|$)/ },
+  { host: /(^|\.)netflix\.com$/ },
+  { host: /(^|\.)amazon\.[a-z.]+$/,  path: /^\/gp\/video(\/|$)/ },
+  { host: /(^|\.)channel4\.com$/ },
+  { host: /(^|\.)disneyplus\.[a-z.]+$/ },
+  { host: /^tv\.apple\.com$/ },
+  { host: /(^|\.)vimeo\.com$/ },
+  { host: /(^|\.)twitch\.tv$/ },
+  { host: /(^|\.)dailymotion\.com$/ },
 ];
 function isMicFriendlySite() {
   const host = window.location.hostname;
-  return MIC_FRIENDLY_HOSTS.some(h => host.includes(h));
+  const path = window.location.pathname || '/';
+  return MIC_FRIENDLY_SITES.some((site) => site.host.test(host) && (!site.path || site.path.test(path)));
 }
 function resolveSelector() {
   const host = window.location.hostname;
