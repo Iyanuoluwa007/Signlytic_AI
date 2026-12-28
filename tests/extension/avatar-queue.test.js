@@ -192,7 +192,7 @@ function openPanel({ lookupMs = () => 0 } = {}) {
       runtime: { getURL: (f) => f, sendMessage() {} },
       storage: { local: { get() {}, remove() {}, set() {} }, sync: { get() {}, set() {} }, onChanged: { addListener() {} } },
     },
-    ThreeAvatarRenderer: class {},
+    ThreeAvatarRenderer: class {}, SignBlend: avatar.page.SignBlend,
     addEventListener() {}, parent: { postMessage() {} },
     loadConverter: async () => ({ textToGloss: (text) => text.toUpperCase().split(" ") }),
     avatar, lookup: (gloss) => new Promise((resolve) => {

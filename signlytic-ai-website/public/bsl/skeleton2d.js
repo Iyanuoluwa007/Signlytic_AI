@@ -187,6 +187,8 @@ class SkeletonRenderer2D {
     this._paused   = false;
     this._onGlossChange = onGlossChange;
     this._onDone        = onDone;
+    this._lastShown     = null;
+    this._signFrames    = null;
     this._schedule();
   }
 
@@ -221,12 +223,23 @@ class SkeletonRenderer2D {
     const sign = this._queue[this._signIdx];
     if (!sign) { if (this._onDone) this._onDone(); return; }
 
-    if (this._frameIdx === 0 && this._onGlossChange) this._onGlossChange(this._signIdx);
-
-    this.drawFrame(sign.frames[this._frameIdx], sign.gloss);
+    if (this._frameIdx === 0) {
+      if (this._onGlossChange) this._onGlossChange(this._signIdx);
+      // Join this sign to the one before, as the 3D avatar does
+      this._signFrames = window.SignBlend
+        ? window.SignBlend.framesFor(sign.frames, this._lastShown, {
+            first: this._signIdx === 0,
+            last:  this._signIdx === this._queue.length - 1,
+          })
+        : sign.frames;
+    }
+    const frames = this._signFrames || sign.frames;
+    const frame = frames[this._frameIdx];
+    this.drawFrame(frame, sign.gloss);
+    if (frame) this._lastShown = frame;
 
     this._frameIdx++;
-    if (this._frameIdx >= sign.frames.length) {
+    if (this._frameIdx >= frames.length) {
       this._frameIdx = 0;
       this._signIdx++;
       if (this._signIdx >= this._queue.length) {

@@ -392,15 +392,26 @@ function play2dQueue(queue) {
   startGlossCleanup();
 
   const FPS = 25 * (settings.signSpeed || 1.0);
+  let lastShown = null, signFrames = null;
   anim2dTimer = setInterval(() => {
     const sign = signQueue2d[current2dSign];
     if (!sign) { stop2dAnimation(); setStatus('idle','idle'); return; }
 
+    if (current2dFrame === 0) {
+      // Join this sign to the one before (SignBlend, in avatar3d.js)
+      signFrames = SignBlend.framesFor(sign.frames, lastShown, {
+        first: current2dSign === 0,
+        last:  current2dSign === signQueue2d.length - 1,
+      });
+    }
+    const frames = signFrames || sign.frames;
     setActiveGloss(current2dSign);
-    drawFrame2d(sign.frames[current2dFrame], sign.gloss);
+    const frame = frames[current2dFrame];
+    drawFrame2d(frame, sign.gloss);
+    if (frame) lastShown = frame;
 
     current2dFrame++;
-    if (current2dFrame >= sign.frames.length) {
+    if (current2dFrame >= frames.length) {
       current2dFrame = 0;
       current2dSign++;
       if (current2dSign >= signQueue2d.length) {

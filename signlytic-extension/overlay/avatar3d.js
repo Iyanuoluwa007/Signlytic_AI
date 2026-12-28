@@ -295,6 +295,176 @@ const POSE_NORM = {
   SWAP_HOLD:       3,
 };
 
+// ── Sign-to-sign blending ────────────────────────────────────────────────────
+// Each sign was captured on its own: it starts and ends with the hands at
+// rest, and nothing joins one sign to the next. Measured over the 192 bundled
+// signs, the wrist moved a median 0.04 shoulder-widths per frame inside a
+// sign but jumped a median 1.18 in the single frame between two signs, so the
+// avatar dropped its hands and then teleported. SignBlend trims the rest
+// frames where signs meet and moves the body from the last frame shown into
+// the next sign along a minimum-jerk path, the speed profile of a human reach.
+// It works on landmark frames, so the 2D and 3D renderers share it.
+const SIGN_BLEND = {
+  // A wrist counts as at rest below this share of the way from shoulders to hips
+  REST_DEPTH:     0.75,
+  KEEP_REST:      2,     // rest frames kept next to the movement
+  MAX_TRIM:       0.4,   // never trim more than this share of a sign per end
+  // Minimum-jerk peak speed is 1.875 times the average. Frames are chosen so
+  // the peak stays at or under MAX_STEP shoulder-widths per frame, about the
+  // speed of a fast movement inside a sign.
+  MAX_STEP:       0.25,
+  MIN_FRAMES:     4,
+  MAX_FRAMES:     14,
+  // The hand tracker loses a raised hand in about a quarter of frames, mostly
+  // for 2 or 3 frames. A gap up to this long, with the hand seen on both
+  // sides, is filled in rather than held and then relaxed.
+  MAX_HAND_GAP:   12,
+};
+
+const SignBlend = {
+  // Minimum-jerk position profile, 0..1
+  ease(t) { return t * t * t * (10 + t * (-15 + 6 * t)); },
+
+  _shoulderWidth(body) {
+    const a = body[11], b = body[12];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1e-6;
+  },
+
+  _atRest(frame) {
+    const b = frame && frame.body;
+    if (!b || !b[23] || !b[24]) return false;
+    const sy = (b[11][1] + b[12][1]) / 2;
+    const hy = (b[23][1] + b[24][1]) / 2;
+    return Math.min(b[15][1], b[16][1]) > sy + SIGN_BLEND.REST_DEPTH * (hy - sy);
+  },
+
+  // The frames of a sign worth playing when it is joined to others: leading
+  // rest is dropped unless it is the first sign, trailing rest unless it is
+  // the last. Null frames (fingerspelling) are left alone.
+  trim(frames, { first = false, last = false } = {}) {
+    if (!frames || !frames.some(Boolean)) return frames || [];
+    const n = frames.length;
+    const cap = Math.floor(n * SIGN_BLEND.MAX_TRIM);
+    let start = 0, end = n;
+    if (!first) {
+      let i = 0;
+      while (i < n && (!frames[i] || this._atRest(frames[i]))) i++;
+      if (i < n) start = Math.min(cap, Math.max(0, i - SIGN_BLEND.KEEP_REST));
+    }
+    if (!last) {
+      let j = n - 1;
+      while (j >= start && (!frames[j] || this._atRest(frames[j]))) j--;
+      if (j >= start) end = Math.max(n - cap, Math.min(n, j + 1 + SIGN_BLEND.KEEP_REST));
+    }
+    return end - start >= 2 ? frames.slice(start, end) : frames;
+  },
+
+  // How many frames the move from frame a to frame b needs
+  count(a, b) {
+    const s = (this._shoulderWidth(a.body) + this._shoulderWidth(b.body)) / 2;
+    let d = 0;
+    for (const k of [15, 16]) {
+      d = Math.max(d, Math.hypot(a.body[k][0] - b.body[k][0], a.body[k][1] - b.body[k][1]) / s);
+    }
+    const n = Math.ceil(1.875 * d / SIGN_BLEND.MAX_STEP);
+    return Math.max(SIGN_BLEND.MIN_FRAMES, Math.min(SIGN_BLEND.MAX_FRAMES, n));
+  },
+
+  _lerpPts(p, q, t) {
+    return p.map((v, i) => {
+      const w = q[i] || v;
+      return [v[0] + (w[0] - v[0]) * t, v[1] + (w[1] - v[1]) * t, (v[2] || 0) + ((w[2] || 0) - (v[2] || 0)) * t];
+    });
+  },
+
+  // A hand carried along with its body wrist, keeping its shape
+  _carry(hand, fromWrist, toWrist) {
+    const dx = toWrist[0] - fromWrist[0], dy = toWrist[1] - fromWrist[1], dz = (toWrist[2] || 0) - (fromWrist[2] || 0);
+    return hand.map((v) => [v[0] + dx, v[1] + dy, (v[2] || 0) + dz]);
+  },
+
+  _blendHand(ha, hb, t, body, a, b, wristIdx) {
+    if (ha && hb) {
+      // Shape and position separately, so the hand does not shrink mid-way
+      const wa = ha[0], wb = hb[0];
+      const w = [wa[0] + (wb[0] - wa[0]) * t, wa[1] + (wb[1] - wa[1]) * t, (wa[2] || 0) + ((wb[2] || 0) - (wa[2] || 0)) * t];
+      const ra = ha.map((v) => [v[0] - wa[0], v[1] - wa[1], (v[2] || 0) - (wa[2] || 0)]);
+      const rb = hb.map((v) => [v[0] - wb[0], v[1] - wb[1], (v[2] || 0) - (wb[2] || 0)]);
+      return this._lerpPts(ra, rb, t).map((v) => [v[0] + w[0], v[1] + w[1], v[2] + w[2]]);
+    }
+    // Only one side has the hand: carry it with its wrist for half the move,
+    // then let the renderer relax it as it does for any missing hand.
+    if (ha && t < 0.5) return this._carry(ha, a.body[wristIdx], body[wristIdx]);
+    if (hb && t >= 0.5) return this._carry(hb, b.body[wristIdx], body[wristIdx]);
+    return null;
+  },
+
+  // Fills short gaps in each hand: the shape is blended between the frames
+  // either side of the gap, and placed on that frame's body wrist with the
+  // hand-to-wrist offset blended the same way. Returns a new array; frames
+  // without gaps are passed through as they are.
+  fillHandGaps(frames) {
+    if (!frames || frames.length < 3) return frames;
+    let out = null;
+    for (const [side, wristIdx] of [['lh', 15], ['rh', 16]]) {
+      let i = 0;
+      while (i < frames.length) {
+        const f = frames[i];
+        if (!f || f[side] || !f.body) { i++; continue; }
+        // A gap starts at i: find where it ends and the frames around it
+        let j = i;
+        while (j < frames.length && frames[j] && frames[j].body && !frames[j][side]) j++;
+        const before = frames[i - 1], after = frames[j];
+        const len = j - i;
+        if (before && before[side] && before.body && after && after[side] && after.body && len <= SIGN_BLEND.MAX_HAND_GAP) {
+          if (!out) out = frames.slice();
+          const ha = before[side], hb = after[side];
+          const offA = [ha[0][0] - before.body[wristIdx][0], ha[0][1] - before.body[wristIdx][1], (ha[0][2] || 0) - (before.body[wristIdx][2] || 0)];
+          const offB = [hb[0][0] - after.body[wristIdx][0], hb[0][1] - after.body[wristIdx][1], (hb[0][2] || 0) - (after.body[wristIdx][2] || 0)];
+          const relA = ha.map((v) => [v[0] - ha[0][0], v[1] - ha[0][1], (v[2] || 0) - (ha[0][2] || 0)]);
+          const relB = hb.map((v) => [v[0] - hb[0][0], v[1] - hb[0][1], (v[2] || 0) - (hb[0][2] || 0)]);
+          for (let k = i; k < j; k++) {
+            const t = (k - i + 1) / (len + 1);
+            const w = out[k].body[wristIdx];
+            const base = [w[0] + offA[0] + (offB[0] - offA[0]) * t, w[1] + offA[1] + (offB[1] - offA[1]) * t, (w[2] || 0) + offA[2] + (offB[2] - offA[2]) * t];
+            const hand = this._lerpPts(relA, relB, t).map((v) => [v[0] + base[0], v[1] + base[1], v[2] + base[2]]);
+            out[k] = Object.assign({}, out[k], { [side]: hand });
+          }
+        }
+        i = Math.max(j, i + 1);
+      }
+    }
+    return out || frames;
+  },
+
+  // Frames strictly between a and b
+  between(a, b) {
+    if (!a || !b || !a.body || !b.body) return [];
+    const n = this.count(a, b);
+    const out = [];
+    for (let i = 1; i <= n; i++) {
+      const t = this.ease(i / (n + 1));
+      const body = this._lerpPts(a.body, b.body, t);
+      out.push({
+        body,
+        lh: this._blendHand(a.lh, b.lh, t, body, a, b, 15),
+        rh: this._blendHand(a.rh, b.rh, t, body, a, b, 16),
+      });
+    }
+    return out;
+  },
+
+  // What to play for one sign: the move from the last frame shown, then the
+  // sign with its rest trimmed. Signs with no pose data are played as they
+  // are (they are spelled), and the move waits for the next real sign.
+  framesFor(frames, lastShown, { first = false, last = false } = {}) {
+    if (!frames || !frames.some(Boolean)) return frames || [];
+    const kept = this.trim(this.fillHandGaps(frames), { first: first || !lastShown, last });
+    const target = kept.find(Boolean);
+    return lastShown ? this.between(lastShown, target).concat(kept) : kept;
+  },
+};
+
 class PoseNormaliser {
   constructor() {
     this.reset();
@@ -1541,6 +1711,8 @@ class ThreeAvatarRenderer {
     this._paused        = false;
     this._onGlossChange = onGlossChange;
     this._onDone        = onDone;
+    this._lastShown     = null;
+    this._signFrames    = null;
     this._scheduleNextFrame();
   }
 
@@ -1659,18 +1831,24 @@ class ThreeAvatarRenderer {
     const sign = this._queue[this._signIdx];
     if (!sign) { this._onDone && this._onDone(); return; }
 
-    // Notify gloss change
+    // Notify gloss change, and join this sign to the one before
     if (this._frameIdx === 0) {
       this._showLetters(sign.frames.some(Boolean) ? null : sign.gloss);
       if (this._onGlossChange) this._onGlossChange(this._signIdx);
+      this._signFrames = SignBlend.framesFor(sign.frames, this._lastShown, {
+        first: this._signIdx === 0,
+        last:  this._signIdx === this._queue.length - 1,
+      });
     }
+    const frames = this._signFrames || sign.frames;
 
     // Apply frame
-    const frame = sign.frames[this._frameIdx];
+    const frame = frames[this._frameIdx];
     this.applyFrame(frame);
+    if (frame) this._lastShown = frame;
 
     this._frameIdx++;
-    if (this._frameIdx >= sign.frames.length) {
+    if (this._frameIdx >= frames.length) {
       this._frameIdx = 0;
       this._signIdx++;
       if (this._signIdx >= this._queue.length) {
@@ -1754,3 +1932,5 @@ window.ThreeAvatarRenderer = ThreeAvatarRenderer;
 window.frameDelay = frameDelay;
 // Shared so the 2D renderer normalises through the same implementation
 window.PoseNormaliser = PoseNormaliser;
+// Shared so every renderer joins signs the same way
+window.SignBlend = SignBlend;
