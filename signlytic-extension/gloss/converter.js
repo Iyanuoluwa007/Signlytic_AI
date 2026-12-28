@@ -27,6 +27,7 @@ const FUNCTION_WORDS = new Set([
   'as', 'if', 'or', 'but', 'so', 'yet',
   'both', 'either', 'neither', 'whether',
   'also', 'even', 'still', 'already', 'always',
+  'will', 'shall', // the WILL marker at the front stands for them
 ]);
 
 // ─── Contractions table ───────────────────────────────────────────────────────
