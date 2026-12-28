@@ -3,9 +3,10 @@ import { MAX_TEXT_LENGTH } from "@/app/api/limits";
 
 // Shared by the two translation routes. Anyone can call them, and each call
 // spends the site's Groq quota, so the text length and the rate are limited.
-const MAX_PER_MINUTE = 20;
+// Groq allows the whole site 10 requests a minute, so each visitor gets fewer.
+const MAX_PER_MINUTE = 8;
 
-const refuse = (error: string, status: number, headers?: HeadersInit) =>
+export const refuse = (error: string, status: number, headers?: HeadersInit) =>
   NextResponse.json({ error }, { status, headers });
 
 // The text in `field` of the request's JSON, or the reply that refuses it.
@@ -23,9 +24,6 @@ export async function readText(
   if (text.length > MAX_TEXT_LENGTH) {
     return refuse(`Text is too long (at most ${MAX_TEXT_LENGTH} characters)`, 413);
   }
-  if (await tooManyRequests(req)) {
-    return refuse("Too many requests. Try again in a minute.", 429, { "Retry-After": "60" });
-  }
   return text.trim();
 }
 
@@ -33,7 +31,7 @@ export async function readText(
 // uses, because one server's memory is not shared with the others. Only a hash
 // of the address is stored, and it expires after a minute. If Redis is missing
 // or does not answer, the request is let through.
-async function tooManyRequests(req: NextRequest): Promise<boolean> {
+export async function tooManyRequests(req: NextRequest): Promise<boolean> {
   const url = process.env.KV_REST_API_URL;
   const token = process.env.KV_REST_API_TOKEN;
   const address = req.headers.get("x-real-ip");

@@ -244,7 +244,8 @@ export default function BslSignPanel() {
         const data = await res.json();
         if (!data.glosses) throw new Error("Empty translation");
         glosses = data.glosses as string;
-        setCachedGlosses(text, glosses);
+        // Not the plainer stand-in: the next try may get the full translation.
+        if (!data.rule_based) setCachedGlosses(text, glosses);
       }
       const glossArr = glosses.split(/\s+/).filter(Boolean);
       setGlossList(glossArr);

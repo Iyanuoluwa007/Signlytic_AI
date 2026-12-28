@@ -147,7 +147,7 @@ export default function DemoPage() {
       const data = await res.json();
       if (data.glosses) {
         setD2Glosses(data.glosses);
-        setD2Source("ai");
+        setD2Source(data.rule_based ? "local" : "ai");
       } else {
         throw new Error("Empty response");
       }

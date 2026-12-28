@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readText } from "@/app/api/translate-request";
+import { readText, refuse, tooManyRequests } from "@/app/api/translate-request";
 
 export const runtime = "edge";
 
@@ -7,6 +7,9 @@ export async function POST(req: NextRequest) {
   try {
     const glosses = await readText(req, "glosses");
     if (typeof glosses !== "string") return glosses;
+    if (await tooManyRequests(req)) {
+      return refuse("Too many requests. Try again in a minute.", 429, { "Retry-After": "60" });
+    }
 
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
