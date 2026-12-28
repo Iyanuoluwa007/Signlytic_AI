@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef, type ChangeEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import Signable, { BSL_SIGN_REQUEST_EVENT } from "@/components/Signable";
 import ContributeSection from "@/components/ContributeSection";
+import { MAX_TEXT_LENGTH } from "@/app/api/limits";
 
 // The local system, released from the main repo on its own version stream. The
 // browser extension and the desktop app ship from the overlay repo and move
@@ -61,11 +62,11 @@ function localToEnglish(gl: string) {
    UI COMPONENTS
    ========================================= */
 const Label = ({ children }: { children: string }) => (
-  <div className="text-[10px] font-bold text-white/20 uppercase tracking-[0.12em] mb-3 pl-2 border-l-2 border-[#0e7c6b]">{children}</div>
+  <div className="text-[10px] font-bold text-white/50 uppercase tracking-[0.12em] mb-3 pl-2 border-l-2 border-[#0e7c6b]">{children}</div>
 );
 const ResultCard = ({ label, children, accent = "teal" }: { label: string; children: React.ReactNode; accent?: "teal" | "navy" }) => (
   <div className={`bg-white/[0.02] border border-white/[0.06] rounded-xl p-4 mb-3 ${accent === "teal" ? "border-l-2 border-l-[#0e7c6b]" : "border-l-2 border-l-[#3b82f6]"}`}>
-    <div className="text-[9px] font-bold text-white/25 uppercase tracking-[0.12em] mb-1.5">{label}</div>
+    <div className="text-[9px] font-bold text-white/50 uppercase tracking-[0.12em] mb-1.5">{label}</div>
     {/* Results change after a request finishes, so screen readers announce them */}
     <div aria-live="polite">{children}</div>
   </div>
@@ -161,6 +162,20 @@ export default function DemoPage() {
 
   const tabs = ["BSL to English", "English to BSL", "Help & Accessibility", "About & System"];
 
+  // Only the open tab is a tab stop; the arrow keys move between tabs.
+  const moveTab = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const last = tabs.length - 1;
+    const next =
+      e.key === "ArrowRight" ? (tab === last ? 0 : tab + 1) :
+      e.key === "ArrowLeft" ? (tab === 0 ? last : tab - 1) :
+      e.key === "Home" ? 0 :
+      e.key === "End" ? last : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(next);
+    document.getElementById(`demo-tab-${next}`)?.focus();
+  };
+
   return (
     <div className="min-h-screen bg-[#08090d] antialiased selection:bg-[#0e7c6b]/30 selection:text-white">
       {/* Nav */}
@@ -171,16 +186,17 @@ export default function DemoPage() {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
             </div>
             <span className="font-semibold text-[13px] text-white/80">Signlytic AI</span>
-            <span className="text-white/15 text-[13px] mx-1">/</span>
-            <span className="text-white/35 text-[13px]">Demo</span>
+            <span className="text-white/50 text-[13px] mx-1">/</span>
+            <span className="text-white/55 text-[13px]">Demo</span>
           </a>
           <div className="flex items-center gap-4">
-            <a href="https://github.com/Iyanuoluwa007/Signlytic_AI" target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/25 hover:text-white/50 transition-colors">GitHub</a>
-            <a href="/" className="text-[12px] text-white/30 hover:text-white/60 transition-colors">&larr; Back</a>
+            <a href="https://github.com/Iyanuoluwa007/Signlytic_AI" target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/50 hover:text-white/80 transition-colors">GitHub</a>
+            <a href="/" className="text-[12px] text-white/50 hover:text-white/70 transition-colors">&larr; Back</a>
           </div>
         </div>
       </nav>
 
+      <main id="main" tabIndex={-1} className="outline-none">
       {/* Status Banner */}
       <div className="bg-[#0e7c6b]/[0.04] border-b border-[#0e7c6b]/10">
         <div className="max-w-[1120px] mx-auto px-6 py-2.5 flex items-center justify-center gap-2">
@@ -201,7 +217,7 @@ export default function DemoPage() {
             </div>
             <div>
               <h1 className="text-[1.15rem] font-bold text-white tracking-[-0.02em]"><Signable text="Signlytic AI">Signlytic AI</Signable></h1>
-              <p className="text-[12px] text-white/30"><Signable text="BSL Translation System. Interactive Demo.">BSL Translation System &middot; Interactive Demo</Signable></p>
+              <p className="text-[12px] text-white/50"><Signable text="BSL Translation System. Interactive Demo.">BSL Translation System &middot; Interactive Demo</Signable></p>
             </div>
           </div>
         </div>
@@ -212,21 +228,21 @@ export default function DemoPage() {
         <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl overflow-hidden">
 
           {/* Tab bar */}
-          <div className="flex border-b border-white/[0.06] bg-white/[0.02] overflow-x-auto">
+          <div role="tablist" aria-label="Demo sections" className="flex border-b border-white/[0.06] bg-white/[0.02] overflow-x-auto">
             {tabs.map((t, i) => (
-              <button key={t} onClick={() => setTab(i)} className={`px-5 py-3.5 text-[13px] font-semibold whitespace-nowrap transition-all border-b-2 ${tab === i ? "text-[#5eead4] border-[#0e7c6b] bg-white/[0.02]" : "text-white/30 border-transparent hover:text-white/50"}`}>
+              <button key={t} id={`demo-tab-${i}`} role="tab" aria-selected={tab === i} aria-controls="demo-panel" tabIndex={tab === i ? 0 : -1} onKeyDown={moveTab} onClick={() => setTab(i)} className={`px-5 py-3.5 text-[13px] font-semibold whitespace-nowrap transition-all border-b-2 ${tab === i ? "text-[#5eead4] border-[#0e7c6b] bg-white/[0.02]" : "text-white/50 border-transparent hover:text-white/80"}`}>
                 {t}
               </button>
             ))}
           </div>
 
-          <div className="p-6 md:p-8">
+          <div id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${tab}`} className="p-6 md:p-8">
 
             {/* === TAB 1: BSL to English === */}
             {tab === 0 && (
               <div>
                 <h2 className="text-[1.1rem] font-bold text-white/90 mb-1"><Signable text="Understand BSL Signs">Understand BSL Signs</Signable></h2>
-                <p className="text-[13px] text-white/35 mb-6">
+                <p className="text-[13px] text-white/55 mb-6">
                   <Signable text="Type BSL glosses to see the English meaning.">
                     Type BSL glosses to see the English meaning.
                   </Signable>{" "}
@@ -244,7 +260,7 @@ export default function DemoPage() {
                         <Badge variant="red">Local GPU only</Badge>
                       </div>
                       <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg px-4 py-4">
-                        <p className="text-[12px] text-white/35 leading-relaxed mb-3">
+                        <p className="text-[12px] text-white/55 leading-relaxed mb-3">
                           BSL video recognition uses Video-SWIN-T with 5,203 pre-extracted sign features.
                           This requires a local NVIDIA GPU.
                         </p>
@@ -256,7 +272,7 @@ export default function DemoPage() {
                         >
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                           Clone repository and run locally
-                          <span className="text-white/30 font-normal">{LOCAL_VERSION}</span>
+                          <span className="text-white/50 font-normal">{LOCAL_VERSION}</span>
                         </a>
                       </div>
                     </div>
@@ -264,7 +280,7 @@ export default function DemoPage() {
                     {/* Divider */}
                     <div className="flex items-center gap-3 my-4">
                       <div className="flex-1 h-px bg-white/[0.06]" />
-                      <span className="text-[10px] text-white/15 uppercase tracking-wider">or type glosses</span>
+                      <span className="text-[10px] text-white/50 uppercase tracking-wider">or type glosses</span>
                       <div className="flex-1 h-px bg-white/[0.06]" />
                     </div>
 
@@ -274,19 +290,19 @@ export default function DemoPage() {
                         <span className="text-[13px] font-semibold text-white/70">Type BSL glosses</span>
                         <Badge variant="green">Live</Badge>
                       </div>
-                      <p className="text-[11px] text-white/25 mb-3">Type BSL sign glosses (e.g. TOMORROW MEETING WHAT TIME) and get natural English.</p>
-                      <textarea aria-label="BSL glosses to translate into English" value={d1Glosses} onChange={e => setD1Glosses(e.target.value)} placeholder="HELLO MY NAME SARAH" rows={3}
-                        className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2.5 text-[14px] text-white/80 placeholder:text-white/15 focus:outline-none focus:border-[#0e7c6b]/40 resize-none mb-3 font-[inherit]"
+                      <p className="text-[11px] text-white/50 mb-3">Type BSL sign glosses (e.g. TOMORROW MEETING WHAT TIME) and get natural English.</p>
+                      <textarea aria-label="BSL glosses to translate into English" maxLength={MAX_TEXT_LENGTH} value={d1Glosses} onChange={e => setD1Glosses(e.target.value)} placeholder="HELLO MY NAME SARAH" rows={3}
+                        className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2.5 text-[14px] text-white/80 placeholder:text-white/50 focus:outline-none focus:border-[#0e7c6b]/40 resize-none mb-3 font-[inherit]"
                         onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleD1Translate(); }}} />
                       <button onClick={handleD1Translate} disabled={!d1Glosses.trim() || d1Processing} className="bg-white text-[#08090d] font-semibold px-4 py-2 rounded-lg text-[12px] hover:shadow-[0_0_20px_rgba(255,255,255,0.05)] transition-all disabled:opacity-30">Translate to English</button>
                     </div>
 
                     {/* Examples */}
                     <div className="mt-4">
-                      <div className="text-[10px] text-white/15 italic mb-2">BSL uses different word order than English. Try these:</div>
+                      <div className="text-[10px] text-white/50 italic mb-2">BSL uses different word order than English. Try these:</div>
                       <div className="flex flex-wrap gap-1.5">
                         {["TOMORROW MEETING WHAT TIME","MY NAME SARAH","YESTERDAY I GO DOCTOR","THANK YOU MUCH","I NOT UNDERSTAND","PLEASE HELP ME","WHERE SCHOOL"].map(ex => (
-                          <button key={ex} onClick={() => setD1Glosses(ex)} className="px-2.5 py-1 text-[11px] text-white/30 bg-white/[0.02] border border-white/[0.05] rounded-lg hover:border-white/[0.1] hover:text-white/50 transition-all">{ex}</button>
+                          <button key={ex} onClick={() => setD1Glosses(ex)} className="px-2.5 py-1 text-[11px] text-white/50 bg-white/[0.02] border border-white/[0.05] rounded-lg hover:border-white/[0.1] hover:text-white/80 transition-all">{ex}</button>
                         ))}
                       </div>
                     </div>
@@ -298,24 +314,24 @@ export default function DemoPage() {
                     {d1Processing && (
                       <div className="flex items-center gap-2 mb-3 p-3 bg-white/[0.02] rounded-xl">
                         <div className="w-4 h-4 border-[1.5px] border-[#0e7c6b]/40 border-t-[#0e7c6b] rounded-full animate-spin" />
-                        <span className="text-[12px] text-white/30">Translating via gpt-oss-120b...</span>
+                        <span className="text-[12px] text-white/50">Translating via gpt-oss-120b...</span>
                       </div>
                     )}
                     <ResultCard label="BSL glosses">
-                      <div className="text-[14px] text-white/60 min-h-[40px] font-mono">{d1DetectedGlosses || <span className="text-white/15 italic font-sans">Waiting for input...</span>}</div>
+                      <div className="text-[14px] text-white/70 min-h-[40px] font-mono">{d1DetectedGlosses || <span className="text-white/50 italic font-sans">Waiting for input...</span>}</div>
                     </ResultCard>
                     <ResultCard label="English translation" accent="navy">
-                      <div className="text-[15px] text-white/80 min-h-[60px] leading-relaxed">{d1Translation || <span className="text-white/15 italic">Translation will appear here</span>}</div>
+                      <div className="text-[15px] text-white/80 min-h-[60px] leading-relaxed">{d1Translation || <span className="text-white/50 italic">Translation will appear here</span>}</div>
                       {d1Source && (
                         <div className="mt-2">
-                          <span className={`text-[9px] font-bold uppercase tracking-wider ${d1Source === "ai" ? "text-[#5eead4]/50" : "text-amber-400/50"}`}>
+                          <span className={`text-[9px] font-bold uppercase tracking-wider ${d1Source === "ai" ? "text-[#5eead4]/80" : "text-amber-400/80"}`}>
                             {d1Source === "ai" ? "Powered by gpt-oss-120b via Groq" : "Offline fallback (dictionary)"}
                           </span>
                         </div>
                       )}
                     </ResultCard>
                     <ResultCard label="Speech output">
-                      <div className="text-[12px] text-white/20 italic">Text-to-speech requires local Coqui XTTS v2 with GPU</div>
+                      <div className="text-[12px] text-white/50 italic">Text-to-speech requires local Coqui XTTS v2 with GPU</div>
                     </ResultCard>
                   </div>
                 </div>
@@ -326,7 +342,7 @@ export default function DemoPage() {
             {tab === 1 && (
               <div>
                 <h2 className="text-[1.1rem] font-bold text-white/90 mb-1"><Signable text="Show Me in BSL">Show Me in BSL</Signable></h2>
-                <p className="text-[13px] text-white/35 mb-6"><Signable text="Type in English to see the BSL gloss sequence.">Type in English to see the BSL gloss sequence.</Signable> Audio input requires local GPU.</p>
+                <p className="text-[13px] text-white/55 mb-6"><Signable text="Type in English to see the BSL gloss sequence.">Type in English to see the BSL gloss sequence.</Signable> Audio input requires local GPU.</p>
 
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
@@ -339,14 +355,14 @@ export default function DemoPage() {
                         <Badge variant="red">Local GPU only</Badge>
                       </div>
                       <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg px-4 py-3 flex items-center gap-3">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/15 flex-shrink-0"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
-                        <span className="text-[11px] text-white/25">Requires OpenAI Whisper (local GPU)</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/50 flex-shrink-0"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                        <span className="text-[11px] text-white/50">Requires OpenAI Whisper (local GPU)</span>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3 my-4">
                       <div className="flex-1 h-px bg-white/[0.06]" />
-                      <span className="text-[10px] text-white/15 uppercase tracking-wider">or type in English</span>
+                      <span className="text-[10px] text-white/50 uppercase tracking-wider">or type in English</span>
                       <div className="flex-1 h-px bg-white/[0.06]" />
                     </div>
 
@@ -355,15 +371,15 @@ export default function DemoPage() {
                         <span className="text-[13px] font-semibold text-white/70">Type what you want to say</span>
                         <Badge variant="green">Live</Badge>
                       </div>
-                      <textarea aria-label="English text to translate into BSL" value={d2Text} onChange={e => setD2Text(e.target.value)} placeholder="What time is the meeting tomorrow?" rows={3}
-                        className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2.5 text-[14px] text-white/80 placeholder:text-white/15 focus:outline-none focus:border-[#0e7c6b]/40 resize-none mb-3 font-[inherit]"
+                      <textarea aria-label="English text to translate into BSL" maxLength={MAX_TEXT_LENGTH} value={d2Text} onChange={e => setD2Text(e.target.value)} placeholder="What time is the meeting tomorrow?" rows={3}
+                        className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2.5 text-[14px] text-white/80 placeholder:text-white/50 focus:outline-none focus:border-[#0e7c6b]/40 resize-none mb-3 font-[inherit]"
                         onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleD2Convert(); }}} />
                       <button onClick={handleD2Convert} disabled={!d2Text.trim() || d2Processing} className="bg-white text-[#08090d] font-semibold px-4 py-2 rounded-lg text-[12px] hover:shadow-[0_0_20px_rgba(255,255,255,0.05)] transition-all disabled:opacity-30">Convert to BSL</button>
                     </div>
 
                     <div className="mt-4 flex flex-wrap gap-1.5">
                       {["Hello, my name is John.","What time is the meeting?","Thank you very much.","I need help please.","Where is the school?","I don't understand.","Good morning, how are you?"].map(ex => (
-                        <button key={ex} onClick={() => setD2Text(ex)} className="px-2.5 py-1 text-[11px] text-white/30 bg-white/[0.02] border border-white/[0.05] rounded-lg hover:border-white/[0.1] hover:text-white/50 transition-all">{ex}</button>
+                        <button key={ex} onClick={() => setD2Text(ex)} className="px-2.5 py-1 text-[11px] text-white/50 bg-white/[0.02] border border-white/[0.05] rounded-lg hover:border-white/[0.1] hover:text-white/80 transition-all">{ex}</button>
                       ))}
                     </div>
                   </div>
@@ -373,17 +389,17 @@ export default function DemoPage() {
                     {d2Processing && (
                       <div className="flex items-center gap-2 mb-3 p-3 bg-white/[0.02] rounded-xl">
                         <div className="w-4 h-4 border-[1.5px] border-[#0e7c6b]/40 border-t-[#0e7c6b] rounded-full animate-spin" />
-                        <span className="text-[12px] text-white/30">Converting via gpt-oss-120b...</span>
+                        <span className="text-[12px] text-white/50">Converting via gpt-oss-120b...</span>
                       </div>
                     )}
                     <ResultCard label="What you said">
-                      <div className="text-[14px] text-white/60 min-h-[30px]">{d2Echo || <span className="text-white/15 italic">Waiting for input...</span>}</div>
+                      <div className="text-[14px] text-white/70 min-h-[30px]">{d2Echo || <span className="text-white/50 italic">Waiting for input...</span>}</div>
                     </ResultCard>
                     <ResultCard label="BSL glosses" accent="navy">
-                      <div className="text-[15px] text-white/80 min-h-[40px] font-mono leading-relaxed">{d2Glosses || <span className="text-white/15 italic font-sans">Glosses will appear here</span>}</div>
+                      <div className="text-[15px] text-white/80 min-h-[40px] font-mono leading-relaxed">{d2Glosses || <span className="text-white/50 italic font-sans">Glosses will appear here</span>}</div>
                       {d2Source && (
                         <div className="mt-2">
-                          <span className={`text-[9px] font-bold uppercase tracking-wider ${d2Source === "ai" ? "text-[#5eead4]/50" : "text-amber-400/50"}`}>
+                          <span className={`text-[9px] font-bold uppercase tracking-wider ${d2Source === "ai" ? "text-[#5eead4]/80" : "text-amber-400/80"}`}>
                             {d2Source === "ai" ? "Powered by gpt-oss-120b via Groq" : "Offline fallback (dictionary)"}
                           </span>
                         </div>
@@ -401,14 +417,14 @@ export default function DemoPage() {
                         >
                           Sign it
                         </button>
-                        <p className="text-[11px] text-white/35 leading-relaxed">
+                        <p className="text-[11px] text-white/55 leading-relaxed">
                           {d2Echo
                             ? "Opens the signing panel and plays the sentence with the 3D avatar or the 2D skeleton. Words with no sign are fingerspelled."
                             : "Convert a sentence first, then sign it here."}
                         </p>
                       </div>
                       <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg px-3 py-2">
-                        <p className="text-[10px] text-white/30 leading-relaxed">
+                        <p className="text-[10px] text-white/50 leading-relaxed">
                           Speech input, video recognition and voice need a local GPU:{" "}
                           <a href={LOCAL_RELEASE_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#5eead4]">
                             run Signlytic AI {LOCAL_VERSION} locally
@@ -425,7 +441,7 @@ export default function DemoPage() {
             {tab === 2 && (
               <div>
                 <h2 className="text-[1.1rem] font-bold text-white/90 mb-1"><Signable text="How to Use This App">How to Use This App</Signable></h2>
-                <p className="text-[13px] text-white/35 mb-6"><Signable text="Simple guides for BSL users and hearing users.">Simple guides for BSL users and hearing users.</Signable></p>
+                <p className="text-[13px] text-white/55 mb-6"><Signable text="Simple guides for BSL users and hearing users.">Simple guides for BSL users and hearing users.</Signable></p>
                 <div className="space-y-3">
                   {[
                     { title: "BSL to English (Live)", body: "Go to the BSL to English tab. Type BSL glosses like TOMORROW MEETING WHAT TIME and click Translate. The system uses gpt-oss-120b to produce natural English. Video and camera recognition require a local GPU." },
@@ -438,7 +454,7 @@ export default function DemoPage() {
                       <h4 className="text-[14px] font-semibold text-white/80 mb-1">
                         <Signable text={h.title}>{h.title}</Signable>
                       </h4>
-                      <p className="text-[13px] text-white/35 leading-relaxed">
+                      <p className="text-[13px] text-white/55 leading-relaxed">
                         <Signable text={h.body}>{h.body}</Signable>
                       </p>
                     </div>
@@ -451,13 +467,13 @@ export default function DemoPage() {
             {tab === 3 && (
               <div className="max-w-[760px] mx-auto">
                 <h2 className="text-[1.1rem] font-bold text-white/90 mb-1"><Signable text="System Overview">System Overview</Signable></h2>
-                <p className="text-[13px] text-white/35 mb-6"><Signable text="Architecture, models, and performance.">Architecture, models, and performance.</Signable></p>
+                <p className="text-[13px] text-white/55 mb-6"><Signable text="Architecture, models, and performance.">Architecture, models, and performance.</Signable></p>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
                   {[{ val: "59.26%", label: "Top-1, 500 signs" }, { val: "89.04%", label: "Top-5, 500 signs" }, { val: "5,203", label: "BSL Signs" }, { val: "11,573+", label: "Glosses" }].map(m => (
                     <div key={m.label} className="bg-white/[0.02] border border-white/[0.06] border-t-2 border-t-[#0e7c6b] rounded-xl p-4 text-center">
                       <div className="text-[1.4rem] font-extrabold text-white/85 tracking-tight">{m.val}</div>
-                      <div className="text-[10px] font-semibold text-white/25 uppercase tracking-wider mt-0.5">{m.label}</div>
+                      <div className="text-[10px] font-semibold text-white/50 uppercase tracking-wider mt-0.5">{m.label}</div>
                     </div>
                   ))}
                 </div>
@@ -468,9 +484,9 @@ export default function DemoPage() {
                     <tbody>
                       {[["Sign Recognition","Video-SWIN-T","5,203 pre-extracted 768-dim features"],["Speech Recognition","OpenAI Whisper","Base model, 16 kHz mono"],["Text-to-Speech","Coqui XTTS v2","Voice cloning with speaker reference"],["Language Model","Groq gpt-oss-120b","Gloss to natural English (live on demo)"],["Signing Animation","3D Avatar + 2D Pose","Mixamo avatars + skeleton signing"],["Vocabulary","11,573+ glosses","BSL-1K + BSLDict datasets"]].map(([c,t,d]) => (
                         <tr key={c} className="border-t border-white/[0.04] hover:bg-white/[0.01]">
-                          <td className="px-4 py-3 font-medium text-white/60">{c}</td>
+                          <td className="px-4 py-3 font-medium text-white/70">{c}</td>
                           <td className="px-4 py-3 font-mono text-[12px] text-[#5eead4]/70">{t}</td>
-                          <td className="px-4 py-3 text-white/30">{d}</td>
+                          <td className="px-4 py-3 text-white/50">{d}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -483,15 +499,15 @@ export default function DemoPage() {
                     <tbody>
                       {[{m:"BSL-500",l:"British",t1:"59.26%",t5:"89.04%",hl:true},{m:"Pose Recognition",l:"ASL",t1:"44.44%",t5:"81.62%",hl:false},{m:"Dictionary self-retrieval (sanity check)",l:"British",t1:"100%",t5:"100%",hl:false}].map(r => (
                         <tr key={r.m} className="border-t border-white/[0.04] hover:bg-white/[0.01]">
-                          <td className="px-4 py-3 font-medium text-white/60">{r.m}</td>
-                          <td className="px-4 py-3 text-white/30">{r.l}</td>
-                          <td className={`px-4 py-3 font-mono font-semibold ${r.hl ? "text-[#5eead4]" : "text-white/40"}`}>{r.t1}</td>
-                          <td className={`px-4 py-3 font-mono font-semibold ${r.hl ? "text-[#5eead4]" : "text-white/40"}`}>{r.t5}</td>
+                          <td className="px-4 py-3 font-medium text-white/70">{r.m}</td>
+                          <td className="px-4 py-3 text-white/50">{r.l}</td>
+                          <td className={`px-4 py-3 font-mono font-semibold ${r.hl ? "text-[#5eead4]" : "text-white/55"}`}>{r.t1}</td>
+                          <td className={`px-4 py-3 font-mono font-semibold ${r.hl ? "text-[#5eead4]" : "text-white/55"}`}>{r.t5}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <p className="px-4 py-3 text-[13px] text-white/30">BSL-500: 500 most frequent BOBSL signs, random 80/10/10 split of sign clips (validation clips share episodes and signers with training), best validation epoch. Pose Recognition: test split, 234 clips. Dictionary self-retrieval queries each dictionary video against itself, so it checks the pipeline, not accuracy. The live recogniser uses dictionary retrieval, not the BSL-500 model, and accuracy on new recordings has not been measured.</p>
+                  <p className="px-4 py-3 text-[13px] text-white/50">BSL-500: 500 most frequent BOBSL signs, random 80/10/10 split of sign clips (validation clips share episodes and signers with training), best validation epoch. Pose Recognition: test split, 234 clips. Dictionary self-retrieval queries each dictionary video against itself, so it checks the pipeline, not accuracy. The live recogniser uses dictionary retrieval, not the BSL-500 model, and accuracy on new recordings has not been measured.</p>
                 </div>
               </div>
             )}
@@ -503,9 +519,10 @@ export default function DemoPage() {
         </section>
 
         <div className="text-center mt-8">
-          <p className="text-white/15 text-[11px]">Signlytic AI &middot; Independent Robotics &amp; AI Systems Engineer &middot; v2.1 &middot; April 2026</p>
+          <p className="text-white/50 text-[11px]">Signlytic AI &middot; Independent Robotics &amp; AI Systems Engineer &middot; v2.1 &middot; April 2026</p>
         </div>
       </div>
+      </main>
 
       <style jsx global>{`
         @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");

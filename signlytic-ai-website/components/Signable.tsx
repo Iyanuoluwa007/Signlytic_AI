@@ -73,7 +73,6 @@ export default function Signable({
       onMouseLeave={() => setActive(false)}
       onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
-      aria-label={"Play British Sign Language translation of: " + text}
       className={
         "cursor-pointer rounded px-0.5 -mx-0.5 transition-colors duration-150 " +
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4]/70 " +
@@ -81,6 +80,7 @@ export default function Signable({
       }
     >
       {children}
+      <span className="sr-only"> (play in British Sign Language)</span>
       <span
         aria-hidden="true"
         className={

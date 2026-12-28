@@ -372,7 +372,7 @@ export default function BslSignPanel() {
             aria-pressed={mode === "2d"}
             className={
               "px-2 py-0.5 rounded text-[10px] font-semibold transition-colors " +
-              (mode === "2d" ? "bg-[#0e7c6b] text-white" : "bg-white/[0.06] text-white/50 hover:text-white/80")
+              (mode === "2d" ? "bg-[#0e7c6b] text-white" : "bg-white/[0.06] text-white/60 hover:text-white/80")
             }
           >
             2D
@@ -385,7 +385,7 @@ export default function BslSignPanel() {
             title="3D avatar (downloads a large model on first use)"
             className={
               "px-2 py-0.5 rounded text-[10px] font-semibold transition-colors disabled:opacity-40 " +
-              (mode === "3d" ? "bg-[#0e7c6b] text-white" : "bg-white/[0.06] text-white/50 hover:text-white/80")
+              (mode === "3d" ? "bg-[#0e7c6b] text-white" : "bg-white/[0.06] text-white/60 hover:text-white/80")
             }
           >
             3D
@@ -396,7 +396,7 @@ export default function BslSignPanel() {
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-label={expanded ? "Shrink player" : "Expand player"}
-          className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/[0.06] text-white/50 hover:text-white/80"
+          className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/[0.06] text-white/60 hover:text-white/80"
         >
           {expanded ? "Shrink" : "Expand"}
         </button>
@@ -405,7 +405,7 @@ export default function BslSignPanel() {
           type="button"
           onClick={close}
           aria-label="Close BSL player"
-          className="text-white/40 hover:text-white/80 text-[15px] leading-none px-1"
+          className="text-white/55 hover:text-white/80 text-[15px] leading-none px-1"
         >
           &#215;
         </button>
@@ -425,7 +425,7 @@ export default function BslSignPanel() {
       </div>
 
       <div className="px-3 py-2 space-y-2">
-        <p className="text-[10px] text-white/40 leading-snug line-clamp-2">{sentence}</p>
+        <p className="text-[10px] text-white/55 leading-snug line-clamp-2">{sentence}</p>
 
         {glossList.length > 0 && (
           <div className="flex flex-wrap gap-1" aria-label="BSL glosses">
@@ -434,7 +434,7 @@ export default function BslSignPanel() {
                 key={g + i}
                 className={
                   "px-1.5 py-px rounded text-[9px] font-semibold tracking-wide " +
-                  (i === activeGloss ? "bg-[#0e7c6b]/70 text-white" : "bg-white/[0.05] text-white/40")
+                  (i === activeGloss ? "bg-[#0e7c6b]/70 text-white" : "bg-white/[0.05] text-white/55")
                 }
               >
                 {g}
@@ -443,7 +443,7 @@ export default function BslSignPanel() {
           </div>
         )}
 
-        <p aria-live="polite" className="text-[10px] text-[#5eead4]/60 min-h-[14px]">{status}</p>
+        <p aria-live="polite" className="text-[10px] text-[#5eead4]/80 min-h-[14px]">{status}</p>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -462,7 +462,7 @@ export default function BslSignPanel() {
           >
             Replay
           </button>
-          <label className="ml-auto flex items-center gap-1 text-[10px] text-white/40">
+          <label className="ml-auto flex items-center gap-1 text-[10px] text-white/55">
             Speed
             <select
               value={speed}

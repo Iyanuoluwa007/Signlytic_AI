@@ -56,13 +56,14 @@ export default function ExtensionPage() {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
             </div>
             <span className="font-semibold text-[13px] text-white/80">Signlytic AI</span>
-            <span className="text-white/15 text-[13px] mx-1">/</span>
-            <span className="text-white/35 text-[13px]">Browser Extension</span>
+            <span className="text-white/50 text-[13px] mx-1">/</span>
+            <span className="text-white/55 text-[13px]">Browser Extension</span>
           </a>
-          <a href="/" className="text-[12px] text-white/30 hover:text-white/60 transition-colors">&larr; Back to site</a>
+          <a href="/" className="text-[12px] text-white/50 hover:text-white/70 transition-colors">&larr; Back to site</a>
         </div>
       </nav>
 
+      <main id="main" tabIndex={-1} className="outline-none">
       {/* Hero */}
       <section className="relative pt-24 pb-20 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[radial-gradient(ellipse_at_center,rgba(14,124,107,0.06)_0%,transparent_70%)] pointer-events-none" />
@@ -91,14 +92,14 @@ export default function ExtensionPage() {
             </Signable>
           </h1>
 
-          <p className="text-white/35 text-[16px] leading-relaxed max-w-lg mx-auto mb-10">
+          <p className="text-white/55 text-[16px] leading-relaxed max-w-lg mx-auto mb-10">
             <Signable text="A Chrome extension that detects live captions on YouTube, BBC iPlayer, Netflix and more, and translates them into BSL signing in real time.">
               A Chrome extension that detects live captions on YouTube, BBC iPlayer, Netflix and more - and translates them into BSL signing in real time.
             </Signable>
           </p>
 
           {/* How it works */}
-          <div className="flex items-center justify-center gap-2 mb-12 text-[12px] text-white/20 flex-wrap">
+          <div className="flex items-center justify-center gap-2 mb-12 text-[12px] text-white/50 flex-wrap">
             <span className="px-3 py-1.5 bg-white/[0.03] border border-white/[0.06] rounded-lg">Screen captions</span>
             <span>&#8594;</span>
             <span className="px-3 py-1.5 bg-white/[0.03] border border-white/[0.06] rounded-lg">Text to glosses</span>
@@ -119,14 +120,14 @@ export default function ExtensionPage() {
               href="https://github.com/Iyanuoluwa007/Signlytic-Overlay"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-white/[0.08] text-white/40 hover:text-white/70 hover:border-white/20 font-medium px-5 py-3 rounded-xl text-[13px] transition-all"
+              className="inline-flex items-center gap-2 border border-white/[0.08] text-white/55 hover:text-white/70 hover:border-white/20 font-medium px-5 py-3 rounded-xl text-[13px] transition-all"
             >
               View on GitHub
               <span>&#8599;</span>
             </a>
           </div>
 
-          <p className="text-[11px] text-white/20">
+          <p className="text-[11px] text-white/50">
             Chrome only &middot; Manual install (Load Unpacked) &middot; Free &middot; No account required
           </p>
         </div>
@@ -136,7 +137,7 @@ export default function ExtensionPage() {
       <section className="pb-16">
         <div className="max-w-[680px] mx-auto px-6">
           <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-8">
-            <div className="text-[10px] font-bold text-[#0e7c6b] uppercase tracking-[0.14em] mb-5">Install in 3 steps</div>
+            <div className="text-[10px] font-bold text-[#5eead4]/70 uppercase tracking-[0.14em] mb-5">Install in 3 steps</div>
             <div className="space-y-5">
               {[
                 { n: "1", t: "Download & unzip", d: 'Click "Download Beta" above. Unzip the folder anywhere on your computer.' },
@@ -149,7 +150,7 @@ export default function ExtensionPage() {
                   </div>
                   <div>
                     <div className="text-[13px] font-semibold text-white/80 mb-0.5">{s.t}</div>
-                    <div className="text-[12px] text-white/30 leading-relaxed">{s.d}</div>
+                    <div className="text-[12px] text-white/50 leading-relaxed">{s.d}</div>
                   </div>
                 </div>
               ))}
@@ -180,9 +181,9 @@ export default function ExtensionPage() {
               },
             ].map((c) => (
               <div key={c.title} className="bg-[#0c0d12] p-7 h-full">
-                <div className="text-[11px] font-bold text-white/12 tracking-wider mb-5">{c.num}</div>
+                <div className="text-[11px] font-bold text-white/50 tracking-wider mb-5">{c.num}</div>
                 <h3 className="text-[14px] font-semibold text-white/85 mb-2">{c.title}</h3>
-                <p className="text-[12px] text-white/30 leading-[1.7]">{c.desc}</p>
+                <p className="text-[12px] text-white/50 leading-[1.7]">{c.desc}</p>
               </div>
             ))}
           </div>
@@ -192,10 +193,10 @@ export default function ExtensionPage() {
       {/* Supported platforms */}
       <section className="border-t border-white/[0.04] py-16">
         <div className="max-w-[680px] mx-auto px-6 text-center">
-          <div className="text-[10px] font-bold text-white/20 uppercase tracking-[0.14em] mb-6">Supported Platforms</div>
+          <div className="text-[10px] font-bold text-white/50 uppercase tracking-[0.14em] mb-6">Supported Platforms</div>
           <div className="flex justify-center gap-6 flex-wrap">
             {["YouTube", "BBC iPlayer", "Netflix", "Amazon Prime", "All4", "Disney+"].map((p) => (
-              <div key={p} className="text-[13px] text-white/25 font-medium">{p}</div>
+              <div key={p} className="text-[13px] text-white/50 font-medium">{p}</div>
             ))}
           </div>
         </div>
@@ -205,23 +206,23 @@ export default function ExtensionPage() {
       <section className="border-t border-white/[0.04] py-16">
         <div className="max-w-[680px] mx-auto px-6">
           <div className="text-center mb-10">
-            <div className="text-[10px] font-bold text-[#0e7c6b] uppercase tracking-[0.14em] mb-3">Rendering</div>
+            <div className="text-[10px] font-bold text-[#5eead4]/70 uppercase tracking-[0.14em] mb-3">Rendering</div>
             <h2 className="text-[1.4rem] font-bold text-white tracking-[-0.02em]"><Signable text="Two signing modes">Two signing modes</Signable></h2>
           </div>
           <div className="grid md:grid-cols-2 gap-4">
             <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
               <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/25"><circle cx="12" cy="5" r="2"/><path d="M12 7v6"/><path d="M8 11l4 2 4-2"/><path d="M8 21l4-6 4 6"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/50"><circle cx="12" cy="5" r="2"/><path d="M12 7v6"/><path d="M8 11l4 2 4-2"/><path d="M8 21l4-6 4 6"/></svg>
               </div>
               <h3 className="text-[14px] font-semibold text-white/80 mb-1">2D Skeleton</h3>
-              <p className="text-[12px] text-white/30 leading-relaxed"><Signable text="Lightweight stick-figure animation using MediaPipe pose landmarks.">Lightweight stick-figure animation using MediaPipe pose landmarks.</Signable> Runs in browser Canvas with minimal resources.</p>
+              <p className="text-[12px] text-white/50 leading-relaxed"><Signable text="Lightweight stick-figure animation using MediaPipe pose landmarks.">Lightweight stick-figure animation using MediaPipe pose landmarks.</Signable> Runs in browser Canvas with minimal resources.</p>
             </div>
             <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
               <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-4">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/25"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/50"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
               </div>
               <h3 className="text-[14px] font-semibold text-white/80 mb-1">3D Avatar</h3>
-              <p className="text-[12px] text-white/30 leading-relaxed"><Signable text="Full 3D Mixamo avatar driven by pose landmarks.">Full 3D Mixamo avatar driven by pose landmarks via Three.js.</Signable> More expressive with finger-level detail.</p>
+              <p className="text-[12px] text-white/50 leading-relaxed"><Signable text="Full 3D Mixamo avatar driven by pose landmarks.">Full 3D Mixamo avatar driven by pose landmarks via Three.js.</Signable> More expressive with finger-level detail.</p>
             </div>
           </div>
         </div>
@@ -254,7 +255,7 @@ export default function ExtensionPage() {
             </Signable>
           </h2>
 
-          <p className="text-white/35 text-[16px] leading-relaxed max-w-lg mx-auto mb-10">
+          <p className="text-white/55 text-[16px] leading-relaxed max-w-lg mx-auto mb-10">
             <Signable text="The desktop app signs what your whole computer is saying, not just your browser tabs.">
               The desktop app signs what your whole computer is saying, not just your browser tabs.
             </Signable>{" "}
@@ -264,7 +265,7 @@ export default function ExtensionPage() {
           </p>
 
           {/* How it works */}
-          <div className="flex items-center justify-center gap-2 mb-12 text-[12px] text-white/20 flex-wrap">
+          <div className="flex items-center justify-center gap-2 mb-12 text-[12px] text-white/50 flex-wrap">
             <span className="px-3 py-1.5 bg-white/[0.03] border border-white/[0.06] rounded-lg">Any app audio</span>
             <span>&#8594;</span>
             <span className="px-3 py-1.5 bg-white/[0.03] border border-white/[0.06] rounded-lg">Live Captions or Mac speech</span>
@@ -290,7 +291,7 @@ export default function ExtensionPage() {
             </a>
           </div>
 
-          <p className="text-[11px] text-white/20 leading-relaxed max-w-md mx-auto">
+          <p className="text-[11px] text-white/50 leading-relaxed max-w-md mx-auto">
             Windows 11 with Live Captions &middot; unsigned installer, choose More info then Run anyway
             <br />
             macOS 13 or newer, Apple silicon and Intel &middot; not notarised, so the first time choose Open Anyway in System Settings, Privacy and Security
@@ -305,7 +306,7 @@ export default function ExtensionPage() {
       <section className="border-t border-white/[0.04] py-16">
         <div className="max-w-[480px] mx-auto px-6 text-center">
           <h2 className="text-[1.2rem] font-bold text-white/85 mb-3 tracking-[-0.01em]"><Signable text="Tried it? Share your feedback">Tried it? Share your feedback</Signable></h2>
-          <p className="text-[13px] text-white/30 mb-6"><Signable text="This is an early beta. Your feedback shapes what gets built next.">This is an early beta - your feedback shapes what gets built next.</Signable></p>
+          <p className="text-[13px] text-white/50 mb-6"><Signable text="This is an early beta. Your feedback shapes what gets built next.">This is an early beta - your feedback shapes what gets built next.</Signable></p>
           <a
             href="https://forms.gle/oTy7Bi414fuThFc1A"
             target="_blank"
@@ -317,6 +318,7 @@ export default function ExtensionPage() {
           </a>
         </div>
       </section>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-white/[0.04] py-8">
@@ -325,21 +327,21 @@ export default function ExtensionPage() {
             <div className="w-5 h-5 rounded-[5px] bg-[#0e7c6b] flex items-center justify-center">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
             </div>
-            <span className="text-[13px] font-semibold text-white/50">Signlytic AI</span>
+            <span className="text-[13px] font-semibold text-white/60">Signlytic AI</span>
           </a>
-          <div className="flex justify-center gap-6 text-[11px] text-white/15 mb-3">
-            <a href="/" className="hover:text-white/40 transition-colors">Home</a>
-            <a href="/demo" className="hover:text-white/40 transition-colors">Demo</a>
+          <div className="flex justify-center gap-6 text-[11px] text-white/50 mb-3">
+            <a href="/" className="hover:text-white/80 transition-colors">Home</a>
+            <a href="/demo" className="hover:text-white/80 transition-colors">Demo</a>
             <a
               href={SPONSOR_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white/40 transition-colors"
+              className="hover:text-white/80 transition-colors"
             >
               Sponsor
             </a>
           </div>
-          <p className="text-white/15 text-[11px]">Independent Robotics &amp; AI Systems Engineer &middot; v2.0 &middot; March 2026</p>
+          <p className="text-white/50 text-[11px]">Independent Robotics &amp; AI Systems Engineer &middot; v2.0 &middot; March 2026</p>
         </div>
       </footer>
 

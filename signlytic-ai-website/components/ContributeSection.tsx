@@ -33,7 +33,7 @@ export default function ContributeSection({ compact = false }: { compact?: boole
             preload="none"
             aria-describedby="contribute-clip-caption"
           />
-          <figcaption id="contribute-clip-caption" className="mt-3 text-[12px] text-white/35 leading-relaxed">
+          <figcaption id="contribute-clip-caption" className="mt-3 text-[12px] text-white/55 leading-relaxed">
             The 3D avatar and the 2D skeleton signing &ldquo;Do you take the bus to work?&rdquo;,
             then &ldquo;No.&rdquo; and &ldquo;Yes.&rdquo;. The English is shown above, and each
             BSL sign is named below as it is signed. There is no sound.
@@ -41,7 +41,7 @@ export default function ContributeSection({ compact = false }: { compact?: boole
         </figure>
 
         <div>
-          <p className="text-[15px] text-white/55 leading-relaxed mb-6">
+          <p className="text-[15px] text-white/65 leading-relaxed mb-6">
             <Signable text="Signlytic AI is open source. You can work on it without an NVIDIA GPU or any paid API key.">
               Signlytic AI is open source. You can work on it without an NVIDIA GPU
               or any paid API key.
@@ -66,7 +66,7 @@ export default function ContributeSection({ compact = false }: { compact?: boole
               Explore the apps
             </a>
           </div>
-          <p className="text-[12px] text-white/35 mb-8">
+          <p className="text-[12px] text-white/55 mb-8">
             New here? Try a{" "}
             <a
               href={`${REPO}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
@@ -85,7 +85,7 @@ export default function ContributeSection({ compact = false }: { compact?: boole
                 BSL users and accessibility specialists
               </Signable>
             </p>
-            <p className="text-[13px] text-white/45 leading-relaxed">
+            <p className="text-[13px] text-white/55 leading-relaxed">
               Your view of how the signing looks is the most valuable help this project
               can get. Tell us in the{" "}
               <a

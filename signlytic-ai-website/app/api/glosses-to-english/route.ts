@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readText } from "@/app/api/translate-request";
 
 export const runtime = "edge";
 
 export async function POST(req: NextRequest) {
   try {
-    const { glosses } = await req.json();
-
-    if (!glosses || typeof glosses !== "string" || !glosses.trim()) {
-      return NextResponse.json({ error: "Missing glosses" }, { status: 400 });
-    }
+    const glosses = await readText(req, "glosses");
+    if (typeof glosses !== "string") return glosses;
 
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
@@ -42,7 +40,7 @@ export async function POST(req: NextRequest) {
             },
             {
               role: "user",
-              content: `Convert these BSL glosses to natural English: ${glosses.trim().toUpperCase()}`,
+              content: `Convert these BSL glosses to natural English: ${glosses.toUpperCase()}`,
             },
           ],
           temperature: 0.3,

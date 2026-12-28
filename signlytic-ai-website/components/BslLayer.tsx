@@ -50,7 +50,7 @@ function BslToggle() {
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4]/70 " +
         (enabled
           ? "border-[#0e7c6b]/50 bg-[#0e7c6b]/20 text-[#5eead4] hover:bg-[#0e7c6b]/35"
-          : "border-white/10 bg-[#0b0d13]/90 text-white/40 hover:text-white/70")
+          : "border-white/10 bg-[#0b0d13]/90 text-white/55 hover:text-white/70")
       }
     >
       <span

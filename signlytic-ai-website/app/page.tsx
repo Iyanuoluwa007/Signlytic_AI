@@ -139,7 +139,7 @@ export default function Home() {
   const sectionCls = "relative py-28 md:py-36";
   const containerCls = "max-w-[1120px] mx-auto px-6";
   const labelCls =
-    "text-[11px] font-bold uppercase tracking-[0.16em] text-[#0e7c6b] mb-4 block";
+    "text-[11px] font-bold uppercase tracking-[0.16em] text-[#5eead4]/70 mb-4 block";
   const h2Cls =
     "text-[clamp(1.75rem,4vw,2.75rem)] font-bold text-white leading-[1.12] tracking-[-0.03em] mb-4";
   const subCls = "text-[#6b7280] text-base leading-relaxed max-w-xl mb-16";
@@ -177,7 +177,7 @@ export default function Home() {
                 <a
                   key={s}
                   href={`#${s.toLowerCase()}`}
-                  className="px-3 py-1.5 text-[12px] font-medium text-white/40 hover:text-white/80 rounded-lg transition-colors"
+                  className="px-3 py-1.5 text-[12px] font-medium text-white/55 hover:text-white/80 rounded-lg transition-colors"
                 >
                   {s}
                 </a>
@@ -195,6 +195,7 @@ export default function Home() {
         </div>
       </nav>
 
+      <main id="main" tabIndex={-1} className="outline-none">
       {/* ═════════ HERO ═════════ */}
       <section className="relative min-h-screen flex items-center overflow-hidden">
         {/* Radial glow */}
@@ -215,7 +216,7 @@ export default function Home() {
           <Reveal>
             <div className="inline-flex items-center gap-2 border border-white/[0.06] rounded-full px-3.5 py-1 mb-10">
               <span className="w-1.5 h-1.5 rounded-full bg-[#0e7c6b] shadow-[0_0_6px_rgba(14,124,107,0.8)]" />
-              <span className="text-[11px] font-medium text-white/40 tracking-wide uppercase">
+              <span className="text-[11px] font-medium text-white/55 tracking-wide uppercase">
                 BSL Translation System
               </span>
             </div>
@@ -234,7 +235,7 @@ export default function Home() {
           </Reveal>
 
           <Reveal delay={120}>
-            <p className="text-lg text-white/40 leading-[1.7] max-w-[480px] mb-12">
+            <p className="text-lg text-white/55 leading-[1.7] max-w-[480px] mb-12">
               <Signable text="Upload a BSL video for English text. Speak or type English for BSL signing.">
                 Upload a BSL video for English text. Speak or type English for BSL
                 signing.
@@ -260,7 +261,7 @@ export default function Home() {
                 href="https://github.com/Iyanuoluwa007/Signlytic_AI"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-white/[0.1] text-white/60 font-medium px-6 py-3 rounded-xl text-[14px] hover:bg-white/[0.03] hover:border-white/[0.16] transition-all"
+                className="inline-flex items-center gap-2 border border-white/[0.1] text-white/70 font-medium px-6 py-3 rounded-xl text-[14px] hover:bg-white/[0.03] hover:border-white/[0.16] transition-all"
               >
                 View source
               </a>
@@ -278,7 +279,7 @@ export default function Home() {
                   <div className="text-[2rem] font-bold text-white/90 tracking-tight leading-none">
                     {s.n}
                   </div>
-                  <div className="text-[12px] text-white/25 font-medium mt-1.5 uppercase tracking-wider">
+                  <div className="text-[12px] text-white/50 font-medium mt-1.5 uppercase tracking-wider">
                     {s.l}
                   </div>
                 </div>
@@ -343,13 +344,13 @@ export default function Home() {
             ].map((card, i) => (
               <Reveal key={card.title} delay={i * 50}>
                 <div className="bg-[#0c0d12] p-8 h-full group hover:bg-[#0f1017] transition-colors duration-500">
-                  <div className="text-[11px] font-bold text-white/15 mb-5 tracking-wider">
+                  <div className="text-[11px] font-bold text-white/50 mb-5 tracking-wider">
                     {String(i + 1).padStart(2, "0")}
                   </div>
                   <h3 className="text-[15px] font-semibold text-white/90 mb-2.5 tracking-[-0.01em]">
                     <Signable text={card.title}>{card.title}</Signable>
                   </h3>
-                  <p className="text-[13px] text-white/35 leading-[1.7]">
+                  <p className="text-[13px] text-white/55 leading-[1.7]">
                     <Signable text={card.desc}>{card.desc}</Signable>
                   </p>
                 </div>
@@ -391,10 +392,11 @@ export default function Home() {
                     <button
                       key={m.id}
                       onClick={() => { setDemoTab(m.id); setDemoInput(""); setDemoOutput(""); }}
+                      aria-pressed={demoTab === m.id}
                       className={`flex-1 py-3 text-[12px] font-semibold transition-all ${
                         demoTab === m.id
                           ? "text-[#5eead4] border-b-2 border-[#0e7c6b] bg-white/[0.02]"
-                          : "text-white/25 border-b-2 border-transparent hover:text-white/40"
+                          : "text-white/50 border-b-2 border-transparent hover:text-white/80"
                       }`}
                     >
                       {m.label}
@@ -405,11 +407,12 @@ export default function Home() {
                 {/* Input area */}
                 <div className="p-5">
                   <textarea
+                    aria-label={demoTab === "bsl-to-en" ? "BSL glosses to translate into English" : "English text to translate into BSL glosses"}
                     value={demoInput}
                     onChange={(e) => { setDemoInput(e.target.value); setDemoOutput(""); }}
                     placeholder={demoTab === "bsl-to-en" ? "TOMORROW MEETING WHAT TIME" : "What time is the meeting tomorrow?"}
                     rows={2}
-                    className="w-full bg-transparent text-[15px] text-white/80 placeholder:text-white/15 focus:outline-none resize-none leading-relaxed font-[inherit]"
+                    className="w-full bg-transparent text-[15px] text-white/80 placeholder:text-white/50 focus:outline-none resize-none leading-relaxed font-[inherit]"
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
@@ -424,7 +427,7 @@ export default function Home() {
 
                 {/* Translate bar */}
                 <div className="flex items-center justify-between px-5 py-3 border-t border-white/[0.04]">
-                  <span className="text-[10px] text-white/15">Press Enter to translate</span>
+                  <span className="text-[10px] text-white/50">Press Enter to translate</span>
                   <button
                     onClick={() => {
                       if (demoInput.trim()) {
@@ -442,7 +445,7 @@ export default function Home() {
                 {/* Output */}
                 {demoOutput && (
                   <div className="border-t border-[#0e7c6b]/15 bg-[#0e7c6b]/[0.03] px-5 py-4">
-                    <div className="text-[9px] font-bold text-[#0e7c6b]/50 uppercase tracking-[0.12em] mb-1">
+                    <div className="text-[9px] font-bold text-[#5eead4]/70 uppercase tracking-[0.12em] mb-1">
                       {demoTab === "bsl-to-en" ? "English" : "BSL Glosses"}
                     </div>
                     <div className="text-[16px] text-white/80 font-medium">{demoOutput}</div>
@@ -459,7 +462,7 @@ export default function Home() {
                   <button
                     key={ex}
                     onClick={() => { setDemoInput(ex); setDemoOutput(""); }}
-                    className="px-2.5 py-1 text-[11px] text-white/25 bg-white/[0.02] border border-white/[0.05] rounded-lg hover:text-white/45 hover:border-white/[0.1] transition-all"
+                    className="px-2.5 py-1 text-[11px] text-white/50 bg-white/[0.02] border border-white/[0.05] rounded-lg hover:text-white/80 hover:border-white/[0.1] transition-all"
                   >
                     {ex}
                   </button>
@@ -478,7 +481,7 @@ export default function Home() {
                 Explore full demo
                 <span className="group-hover:translate-x-0.5 transition-transform">&#8594;</span>
               </a>
-              <p className="text-white/15 text-[11px] mt-3">
+              <p className="text-white/50 text-[11px] mt-3">
                 Video recognition, camera input, speech output &amp; signing animation
               </p>
             </div>
@@ -528,10 +531,10 @@ export default function Home() {
                   <div className="text-[2.5rem] font-bold text-white/90 tracking-tight leading-none mb-2 tabular-nums">
                     <Counter value={m.val} suffix={m.suf} />
                   </div>
-                  <div className="text-[11px] font-bold text-white/30 uppercase tracking-[0.1em] mb-0.5">
+                  <div className="text-[11px] font-bold text-white/50 uppercase tracking-[0.1em] mb-0.5">
                     {m.label}
                   </div>
-                  <div className="text-[11px] text-white/15">{m.sub}</div>
+                  <div className="text-[11px] text-white/50">{m.sub}</div>
                 </div>
               </Reveal>
             ))}
@@ -546,7 +549,7 @@ export default function Home() {
                     {["Model", "Language", "Top-1", "Top-5"].map((h) => (
                       <th
                         key={h}
-                        className="text-left px-6 py-4 text-[10px] font-bold text-white/25 uppercase tracking-[0.12em]"
+                        className="text-left px-6 py-4 text-[10px] font-bold text-white/50 uppercase tracking-[0.12em]"
                       >
                         {h}
                       </th>
@@ -567,17 +570,17 @@ export default function Home() {
                       <td className="px-6 py-4 font-medium text-white/70">
                         {r.m}
                       </td>
-                      <td className="px-6 py-4 text-white/30">{r.l}</td>
+                      <td className="px-6 py-4 text-white/50">{r.l}</td>
                       <td
                         className={`px-6 py-4 font-mono font-semibold ${
-                          r.hl ? "text-[#0e7c6b]" : "text-white/50"
+                          r.hl ? "text-[#5eead4]/70" : "text-white/60"
                         }`}
                       >
                         {r.t1}
                       </td>
                       <td
                         className={`px-6 py-4 font-mono font-semibold ${
-                          r.hl ? "text-[#0e7c6b]" : "text-white/50"
+                          r.hl ? "text-[#5eead4]/70" : "text-white/60"
                         }`}
                       >
                         {r.t5}
@@ -586,11 +589,11 @@ export default function Home() {
                   ))}
                 </tbody>
               </table>
-              <div className="px-6 py-4 text-[13px] text-white/30 space-y-2">
-                <p><strong className="text-white/45">How these were tested.</strong> BSL-500 is a classifier trained on Video-Swin features released with BOBSL, using the 500 most frequent signs and automatic mouthing-based labels (confidence 0.7 or higher). Sign clips were split at random 80/10/10, so validation clips come from the same episodes and signers as training clips. The figure is the best validation epoch; the held-out test split has not been scored. Pose Recognition is scored on its test split (234 clips, 124 signs). Multi-Lingual is scored on its validation split (478 signs).</p>
+              <div className="px-6 py-4 text-[13px] text-white/50 space-y-2">
+                <p><strong className="text-white/55">How these were tested.</strong> BSL-500 is a classifier trained on Video-Swin features released with BOBSL, using the 500 most frequent signs and automatic mouthing-based labels (confidence 0.7 or higher). Sign clips were split at random 80/10/10, so validation clips come from the same episodes and signers as training clips. The figure is the best validation epoch; the held-out test split has not been scored. Pose Recognition is scored on its test split (234 clips, 124 signs). Multi-Lingual is scored on its validation split (478 signs).</p>
                 <p>Dictionary self-retrieval queries each of the 5,203 dictionary videos against itself, so it always finds a match. It checks the pipeline, not accuracy. Accuracy on new recordings has not been measured.</p>
                 <p>The live recogniser uses dictionary retrieval with stock Video-Swin weights, not the BSL-500 model. The browser extension and desktop app do not use video recognition.</p>
-                <p><strong className="text-white/45">Gloss to English.</strong> ROUGE-L F1 0.87 (95% interval 0.84 to 0.91) on a 120-sentence test set, against 0.64 for the offline rule-based converter. The glosses were written by the developer and have not yet been checked by a fluent BSL user. The test set, script and every output are in the repository under benchmarks/.</p>
+                <p><strong className="text-white/55">Gloss to English.</strong> ROUGE-L F1 0.87 (95% interval 0.84 to 0.91) on a 120-sentence test set, against 0.64 for the offline rule-based converter. The glosses were written by the developer and have not yet been checked by a fluent BSL user. The test set, script and every output are in the repository under benchmarks/.</p>
               </div>
             </div>
           </Reveal>
@@ -621,7 +624,7 @@ export default function Home() {
                     {["Component", "Technology", "Details"].map((h) => (
                       <th
                         key={h}
-                        className="text-left px-6 py-4 text-[10px] font-bold text-white/25 uppercase tracking-[0.12em]"
+                        className="text-left px-6 py-4 text-[10px] font-bold text-white/50 uppercase tracking-[0.12em]"
                       >
                         {h}
                       </th>
@@ -644,10 +647,10 @@ export default function Home() {
                       <td className="px-6 py-4 font-medium text-white/70">
                         {r.c}
                       </td>
-                      <td className="px-6 py-4 font-mono text-[12px] text-[#0e7c6b]/80">
+                      <td className="px-6 py-4 font-mono text-[12px] text-[#5eead4]/70">
                         {r.t}
                       </td>
-                      <td className="px-6 py-4 text-white/30">{r.d}</td>
+                      <td className="px-6 py-4 text-white/50">{r.d}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -681,17 +684,17 @@ export default function Home() {
             ].map((flow, fi) => (
               <Reveal key={flow.title} delay={fi * 70}>
                 <div className="bg-white/[0.015] border border-white/[0.04] rounded-2xl p-8">
-                  <div className="text-[10px] font-bold text-white/20 uppercase tracking-[0.14em] mb-7">
+                  <div className="text-[10px] font-bold text-white/50 uppercase tracking-[0.14em] mb-7">
                     {flow.title}
                   </div>
                   <div className="space-y-4">
                     {flow.steps.map((step, i) => (
                       <div key={step} className="flex items-center gap-4">
-                        <div className="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-[11px] font-bold text-white/25 flex-shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-[11px] font-bold text-white/50 flex-shrink-0">
                           {i + 1}
                         </div>
                         <div className="flex-1 h-px bg-white/[0.04]" />
-                        <span className="text-[13px] text-white/50 font-medium">
+                        <span className="text-[13px] text-white/60 font-medium">
                           {step}
                         </span>
                       </div>
@@ -730,13 +733,13 @@ export default function Home() {
             ].map((item, i) => (
               <Reveal key={item.title} delay={i * 60}>
                 <div className="bg-[#0c0d12] p-8 h-full">
-                  <div className="text-[11px] font-bold text-white/15 mb-5 tracking-wider">
+                  <div className="text-[11px] font-bold text-white/50 mb-5 tracking-wider">
                     {String(i + 1).padStart(2, "0")}
                   </div>
                   <h3 className="text-[15px] font-semibold text-white/90 mb-2.5 tracking-[-0.01em]">
                     <Signable text={item.title}>{item.title}</Signable>
                   </h3>
-                  <p className="text-[13px] text-white/35 leading-[1.7]">
+                  <p className="text-[13px] text-white/55 leading-[1.7]">
                     <Signable text={item.desc}>{item.desc}</Signable>
                   </p>
                 </div>
@@ -756,12 +759,12 @@ export default function Home() {
               <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold text-white leading-[1.15] tracking-[-0.03em] mb-3">
                 Oke Iyanuoluwa Enoch
               </h2>
-              <p className="text-white/30 text-[15px] mb-3">
+              <p className="text-white/50 text-[15px] mb-3">
                 <Signable text="Independent Robotics and AI Systems Engineer">
                   Independent Robotics &amp; AI Systems Engineer
                 </Signable>
               </p>
-              <p className="text-white/20 text-[13px] leading-relaxed mb-10 max-w-md mx-auto">
+              <p className="text-white/50 text-[13px] leading-relaxed mb-10 max-w-md mx-auto">
                 <Signable text="Signlytic AI is part of a portfolio of production AI systems spanning algorithmic trading, multi-agent frameworks, and accessibility technology.">
                   Signlytic AI is part of a portfolio of production AI systems
                   spanning algorithmic trading, multi-agent frameworks, and
@@ -794,7 +797,7 @@ export default function Home() {
                     className={`px-4 py-2 rounded-lg text-[12px] font-semibold transition-all ${
                       link.primary
                         ? "bg-white text-[#08090d] hover:shadow-[0_0_30px_rgba(255,255,255,0.06)]"
-                        : "border border-white/[0.08] text-white/50 hover:text-white/70 hover:border-white/[0.14]"
+                        : "border border-white/[0.08] text-white/60 hover:text-white/70 hover:border-white/[0.14]"
                     }`}
                   >
                     {link.label}
@@ -821,14 +824,14 @@ export default function Home() {
                   <div className="w-8 h-8 rounded-lg bg-[#0e7c6b]/10 border border-[#0e7c6b]/20 flex items-center justify-center">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5eead4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                   </div>
-                  <div className="text-[10px] font-bold text-white/20 uppercase tracking-[0.14em]">Community</div>
+                  <div className="text-[10px] font-bold text-white/50 uppercase tracking-[0.14em]">Community</div>
                 </div>
                 <h3 className="text-[15px] font-semibold text-white/85 mb-1.5 group-hover:text-white transition-colors">
                   <span className="relative z-10">
                     <Signable text="Share your feedback">Share your feedback</Signable>
                   </span>
                 </h3>
-                <p className="text-[13px] text-white/30 leading-relaxed">
+                <p className="text-[13px] text-white/50 leading-relaxed">
                   <span className="relative z-10">
                     <Signable text="Researchers, engineers, BSL interpreters, and deaf community members, your insights help shape the next version.">
                       Researchers, engineers, BSL interpreters, and deaf community members: your insights help shape the next version.
@@ -839,7 +842,7 @@ export default function Home() {
                   href="https://forms.gle/oTy7Bi414fuThFc1A"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 text-[12px] text-[#0e7c6b]/60 font-medium group-hover:text-[#0e7c6b] transition-colors after:absolute after:inset-0 after:content-[''] after:rounded-2xl"
+                  className="mt-4 text-[12px] text-[#5eead4]/70 font-medium group-hover:text-[#5eead4] transition-colors after:absolute after:inset-0 after:content-[''] after:rounded-2xl"
                 >
                   Open feedback form &#8599;
                 </a>
@@ -851,16 +854,16 @@ export default function Home() {
               <div className="relative bg-white/[0.02] border border-white/[0.06] rounded-2xl p-7 hover:border-white/[0.1] transition-all group h-full flex flex-col">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/30"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/50"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                   </div>
-                  <div className="text-[10px] font-bold text-[#0e7c6b] uppercase tracking-[0.14em]">Beta Available</div>
+                  <div className="text-[10px] font-bold text-[#5eead4]/70 uppercase tracking-[0.14em]">Beta Available</div>
                 </div>
                 <h3 className="text-[15px] font-semibold text-white/85 mb-1.5 group-hover:text-white transition-colors">
                   <span className="relative z-10">
                     <Signable text="Browser Extension">Browser Extension</Signable>
                   </span>
                 </h3>
-                <p className="text-[13px] text-white/30 leading-relaxed">
+                <p className="text-[13px] text-white/50 leading-relaxed">
                   <span className="relative z-10">
                     <Signable text="Real-time BSL signing overlay for YouTube, BBC iPlayer, Netflix and more. Free to download.">
                       Real-time BSL signing overlay for YouTube, BBC iPlayer, Netflix and more. Free to download.
@@ -869,7 +872,7 @@ export default function Home() {
                 </p>
                 <a
                   href="/extension"
-                  className="mt-4 text-[12px] text-white/25 font-medium group-hover:text-white/50 transition-colors after:absolute after:inset-0 after:content-[''] after:rounded-2xl"
+                  className="mt-4 text-[12px] text-white/50 font-medium group-hover:text-white/80 transition-colors after:absolute after:inset-0 after:content-[''] after:rounded-2xl"
                 >
                   Download Beta &#8594;
                 </a>
@@ -883,14 +886,14 @@ export default function Home() {
                   <div className="w-8 h-8 rounded-lg bg-[#0e7c6b]/10 border border-[#0e7c6b]/20 flex items-center justify-center">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5eead4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
                   </div>
-                  <div className="text-[10px] font-bold text-[#0e7c6b] uppercase tracking-[0.14em]">Beta Available</div>
+                  <div className="text-[10px] font-bold text-[#5eead4]/70 uppercase tracking-[0.14em]">Beta Available</div>
                 </div>
                 <h3 className="text-[15px] font-semibold text-white/85 mb-1.5 group-hover:text-white transition-colors">
                   <span className="relative z-10">
                     <Signable text="Desktop App">Desktop App</Signable>
                   </span>
                 </h3>
-                <p className="text-[13px] text-white/30 leading-relaxed">
+                <p className="text-[13px] text-white/50 leading-relaxed">
                   <span className="relative z-10">
                     <Signable text="Signs what your computer is saying, in any app. Windows and Mac.">
                       Signs what your computer is saying, in any app. Windows and Mac.
@@ -900,19 +903,19 @@ export default function Home() {
                 <div className="mt-auto pt-4 flex flex-col gap-1.5">
                   <a
                     href={DESKTOP_WINDOWS_URL}
-                    className="text-[12px] text-[#0e7c6b]/70 font-medium group-hover:text-[#0e7c6b] transition-colors after:absolute after:inset-0 after:content-[''] after:rounded-2xl"
+                    className="text-[12px] text-[#5eead4]/70 font-medium group-hover:text-[#5eead4] transition-colors after:absolute after:inset-0 after:content-[''] after:rounded-2xl"
                   >
                     Download for Windows &#8594;
                   </a>
                   <a
                     href={DESKTOP_MAC_URL}
-                    className="relative z-10 text-[12px] text-[#0e7c6b]/70 font-medium hover:text-[#0e7c6b] transition-colors"
+                    className="relative z-10 text-[12px] text-[#5eead4]/70 font-medium hover:text-[#5eead4] transition-colors"
                   >
                     Download for Mac &#8594;
                   </a>
-                  <span className="text-[11px] text-white/20">
+                  <span className="text-[11px] text-white/50">
                     Mac build is newer &middot;{" "}
-                    <span className="relative z-10 underline underline-offset-2 hover:text-white/40">
+                    <span className="relative z-10 underline underline-offset-2 hover:text-white/80">
                       <a href="/extension#desktop">see details</a>
                     </span>
                   </span>
@@ -922,6 +925,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* ═════════ FOOTER ═════════ */}
       <footer className="border-t border-white/[0.04] py-12">
@@ -943,14 +947,14 @@ export default function Home() {
                 <path d="M2 12l10 5 10-5" />
               </svg>
             </div>
-            <span className="text-[13px] font-semibold text-white/60">
+            <span className="text-[13px] font-semibold text-white/70">
               Signlytic AI
             </span>
           </div>
-          <p className="text-white/15 text-[12px] mb-5">
+          <p className="text-white/50 text-[12px] mb-5">
             Bridging communication between BSL users and hearing communities
           </p>
-          <div className="flex justify-center gap-6 text-[11px] text-white/15 mb-6">
+          <div className="flex justify-center gap-6 text-[11px] text-white/50 mb-6">
             {[
               {
                 l: "GitHub",
@@ -982,13 +986,13 @@ export default function Home() {
                 href={a.h}
                 target={a.h.startsWith("http") ? "_blank" : undefined}
                 rel={a.h.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="hover:text-white/40 transition-colors"
+                className="hover:text-white/80 transition-colors"
               >
                 {a.l}
               </a>
             ))}
           </div>
-          <div className="text-white/[0.07] text-[10px] tracking-wider uppercase">
+          <div className="text-white/50 text-[10px] tracking-wider uppercase">
             Independent Robotics &amp; AI Systems Engineer &middot; v2.0 &middot;
             March 2026
           </div>
