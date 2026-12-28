@@ -454,8 +454,9 @@ function appendGlossTokens(newSigns, current, dropped) {
 }
 
 // ─── Sign lookup ──────────────────────────────────────────────────────────────
-// Auto-clear stale cache on version change
-const _CACHE_VER = '0.3.5';
+// Saved signs are deleted when this changes. Change it whenever the sign data
+// does (0.4.9: re-detected hands), or saved copies play the old frames forever.
+const _CACHE_VER = '0.4.9';
 try {
   if (localStorage.getItem('slytic-cv') !== _CACHE_VER) {
     indexedDB.deleteDatabase('signlytic-signs');
