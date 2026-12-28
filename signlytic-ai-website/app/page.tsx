@@ -91,7 +91,7 @@ function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
 }
 
 /* ═══════════════════════════════════════
-   INLINE DEMO — native translation widget
+   INLINE DEMO: native translation widget
    ═══════════════════════════════════════ */
 
 const GLOSS_MAP: Record<string, string> = {
@@ -309,7 +309,7 @@ export default function Home() {
                 pipeline.
               </Signable>{" "}
               <Signable text="Every output is shown as text. Nothing relies on audio.">
-                Every output is shown as text&mdash;nothing relies on audio.
+                Every output is shown as text. Nothing relies on audio.
               </Signable>
             </p>
           </Reveal>
@@ -372,7 +372,7 @@ export default function Home() {
               </Signable>{" "}
               <Signable text="For the full system with video recognition, speech, and signing animation, explore the full demo.">
                 For the full system with video recognition, speech, and signing
-                animation &mdash; explore the full demo.
+                animation, explore the full demo.
               </Signable>
             </p>
           </Reveal>
@@ -831,7 +831,7 @@ export default function Home() {
                 <p className="text-[13px] text-white/30 leading-relaxed">
                   <span className="relative z-10">
                     <Signable text="Researchers, engineers, BSL interpreters, and deaf community members, your insights help shape the next version.">
-                      Researchers, engineers, BSL interpreters, and deaf community members &mdash; your insights help shape the next version.
+                      Researchers, engineers, BSL interpreters, and deaf community members: your insights help shape the next version.
                     </Signable>
                   </span>
                 </p>

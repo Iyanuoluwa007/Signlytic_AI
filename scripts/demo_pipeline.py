@@ -377,34 +377,41 @@ def print_metrics_summary():
     print("="*70)
     
     print("""
-    ┌─────────────────────────────────────────────────────────────────┐
-    │  COMPONENT                    │  METRIC           │  VALUE     │
-    ├─────────────────────────────────────────────────────────────────┤
-    │  SWIN Recognition (Top500)    │  Top-1 Accuracy   │  2.36%     │
-    │                               │  Top-5 Accuracy   │  9.16%     │
-    │                               │  Classes          │  500       │
-    │                               │  vs Random        │  ~460x     │
-    ├─────────────────────────────────────────────────────────────────┤
-    │  SWIN Recognition (Full)      │  Top-1 Accuracy   │  1.6%      │
-    │                               │  Top-5 Accuracy   │  6.2%      │
-    │                               │  Classes          │  22,113    │
-    ├─────────────────────────────────────────────────────────────────┤
-    │  Pose Recognition (Existing)  │  Top-5 Accuracy   │  74.5%     │
-    │                               │  Classes          │  552       │
-    │                               │  Inference Time   │  0.46ms    │
-    ├─────────────────────────────────────────────────────────────────┤
-    │  Gloss → Text Translation     │  ROUGE-L          │  92%       │
-    │                               │  BLEU             │  0.60      │
-    │                               │  WER              │  16%       │
-    ├─────────────────────────────────────────────────────────────────┤
-    │  Text → Gloss Translation     │  Token Accuracy   │  71.7%     │
-    │                               │  Coverage         │  97.5%     │
-    ├─────────────────────────────────────────────────────────────────┤
-    │  Dataset                      │  Annotations      │  5.9M      │
-    │                               │  Videos           │  1,940     │
-    │                               │  Pose Sequences   │  34,437    │
-    └─────────────────────────────────────────────────────────────────┘
-    
+    +-------------------------------+-------------------+---------------+
+    |  COMPONENT                    |  METRIC           |  VALUE        |
+    +-------------------------------+-------------------+---------------+
+    |  SWIN Recognition (Top500)    |  Top-1 Accuracy   |  2.64%        |
+    |                               |  Top-5 Accuracy   |  9.53%        |
+    |                               |  Classes          |  500          |
+    |                               |  Scored on        |  test split,  |
+    |                               |                   |  held-out     |
+    +-------------------------------+-------------------+---------------+
+    |  SWIN Recognition (Full)      |  Top-1 Accuracy   |  1.62%        |
+    |                               |  Top-5 Accuracy   |  6.19%        |
+    |                               |  Classes          |  22,113       |
+    |                               |  Scored on        |  val split    |
+    +-------------------------------+-------------------+---------------+
+    |  BSL-500 Recognition          |  Top-1 Accuracy   |  59.26%       |
+    |                               |  Top-5 Accuracy   |  89.04%       |
+    |                               |  Classes          |  500          |
+    |                               |  Scored on        |  val, same    |
+    |                               |                   |  episodes     |
+    +-------------------------------+-------------------+---------------+
+    |  Pose Recognition (ASL)       |  Top-1 Accuracy   |  44.44%       |
+    |                               |  Top-5 Accuracy   |  81.62%       |
+    |                               |  Classes          |  124          |
+    |                               |  Scored on        |  234 test     |
+    +-------------------------------+-------------------+---------------+
+    |  Gloss -> Text Translation    |  ROUGE-L F1       |  0.873        |
+    |                               |  Rule baseline    |  0.636        |
+    |                               |  Test set         |  120 sent.    |
+    +-------------------------------+-------------------+---------------+
+    |  Text -> Gloss Translation    |  Accuracy         |  not measured |
+    +-------------------------------+-------------------+---------------+
+
+    Sources: models/*/evaluation_results.json, the BSL-500 checkpoint,
+    and benchmarks/gloss_to_text_results.json. See README, Key Results.
+
     Author: Oke Iyanuoluwa Enoch
     Affiliation: Independent Robotics & AI Systems Engineer
     """)

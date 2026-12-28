@@ -185,7 +185,7 @@ export default function DemoPage() {
         <div className="max-w-[1120px] mx-auto px-6 py-2.5 flex items-center justify-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-[#5eead4] animate-pulse flex-shrink-0" />
           <p className="text-[11px] text-[#5eead4]/80">
-            <span className="font-semibold">Live</span> &mdash; Text translation powered by gpt-oss-120b. Video recognition, speech, and signing animation require <a href="https://github.com/Iyanuoluwa007/Signlytic_AI" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#5eead4]">local GPU setup</a>.
+            <span className="font-semibold">Live:</span> text translation powered by gpt-oss-120b. Video recognition, speech, and signing animation require <a href="https://github.com/Iyanuoluwa007/Signlytic_AI" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#5eead4]">local GPU setup</a>.
           </p>
         </div>
       </div>
