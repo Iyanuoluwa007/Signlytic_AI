@@ -43,16 +43,22 @@ This drove the whole design, and it is not a stream of new text:
 So `CaptionAssembler`:
 
 1. Swallows the buffer present at attach, so earlier speech is not replayed.
+   If the reader saw the window empty first, nothing counts as earlier speech.
 2. Holds the newest sentence back until either more text arrives after it or
    it stops changing (`stableMs`), since it is still being corrected.
 3. Compares sentences with punctuation and casing stripped, so a late fix does
    not read as new speech, and skips a sentence that merely extends one
    already released.
+4. Releases words with no full stop once they have not changed for 2 seconds
+   (`fragmentMs`). Live Captions adds the full stop only when more is said, so
+   the last sentence before a pause would otherwise never be signed. If the
+   sentence then goes on, only the rest of it is released.
 
 Verified against buffers actually recorded from Live Captions: no replay of
 pre-attach history, no duplicates, no half sentences.
 
-Each of those rules has a test in `signlytic-desktop/test/caption-assembler.test.js`.
+Each of those rules has a test in `caption-assembler.test.js` or
+`caption-gaps.test.js`, in `signlytic-desktop/test`.
 Run them with `npm test` in `signlytic-desktop`. They pass the time in by hand,
 so none of them waits or sleeps.
 

@@ -357,6 +357,9 @@ class CaptionStream extends EventEmitter {
         this.emit("sentence", s);
       }
     } else if (rec.type === "status") {
+      // "idle" means the reader is attached and there is no caption text yet,
+      // so the first text to arrive is new and must not be taken for history.
+      if (rec.state === "idle") this.assembler.startEmpty();
       this._setState(rec.state, rec.detail);
     } else if (rec.type === "error") {
       this.emit("error-text", rec.message);
