@@ -1,3 +1,8 @@
+// The version shown is read from the manifest, so it cannot fall behind.
+{
+  const tag = document.getElementById('version-tag');
+  if (tag) tag.textContent = 'v' + chrome.runtime.getManifest().version;
+}
 // popup.js: Signlytic AI Extension Popup
 
 const SOURCE_HINTS = {

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useRef, type ChangeEvent } from "react";
-import Signable from "@/components/Signable";
+import Signable, { BSL_SIGN_REQUEST_EVENT } from "@/components/Signable";
 import ContributeSection from "@/components/ContributeSection";
 
 // The local system, released from the main repo on its own version stream. The
 // browser extension and the desktop app ship from the overlay repo and move
 // independently, so their versions are deliberately not tied to this one.
-const LOCAL_VERSION = "v1.4.0";
+const LOCAL_VERSION = "v1.4.1";
 const LOCAL_RELEASE_URL =
-  "https://github.com/Iyanuoluwa007/Signlytic_AI/releases/tag/v1.4.0";
+  "https://github.com/Iyanuoluwa007/Signlytic_AI/releases/tag/v1.4.1";
 
 /* =========================================
    LOCAL FALLBACK DICTIONARIES
@@ -66,7 +66,8 @@ const Label = ({ children }: { children: string }) => (
 const ResultCard = ({ label, children, accent = "teal" }: { label: string; children: React.ReactNode; accent?: "teal" | "navy" }) => (
   <div className={`bg-white/[0.02] border border-white/[0.06] rounded-xl p-4 mb-3 ${accent === "teal" ? "border-l-2 border-l-[#0e7c6b]" : "border-l-2 border-l-[#3b82f6]"}`}>
     <div className="text-[9px] font-bold text-white/25 uppercase tracking-[0.12em] mb-1.5">{label}</div>
-    {children}
+    {/* Results change after a request finishes, so screen readers announce them */}
+    <div aria-live="polite">{children}</div>
   </div>
 );
 const Badge = ({ children, variant = "green" }: { children: string; variant?: "green" | "amber" | "red" }) => {
@@ -185,7 +186,7 @@ export default function DemoPage() {
         <div className="max-w-[1120px] mx-auto px-6 py-2.5 flex items-center justify-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-[#5eead4] animate-pulse flex-shrink-0" />
           <p className="text-[11px] text-[#5eead4]/80">
-            <span className="font-semibold">Live:</span> text translation powered by gpt-oss-120b. Video recognition, speech, and signing animation require <a href="https://github.com/Iyanuoluwa007/Signlytic_AI" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#5eead4]">local GPU setup</a>.
+            <span className="font-semibold">Live:</span> text translation powered by gpt-oss-120b, and BSL signing. Video recognition, speech input and voice require a <a href="https://github.com/Iyanuoluwa007/Signlytic_AI" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#5eead4]">local GPU setup</a>.
           </p>
         </div>
       </div>
@@ -274,7 +275,7 @@ export default function DemoPage() {
                         <Badge variant="green">Live</Badge>
                       </div>
                       <p className="text-[11px] text-white/25 mb-3">Type BSL sign glosses (e.g. TOMORROW MEETING WHAT TIME) and get natural English.</p>
-                      <textarea value={d1Glosses} onChange={e => setD1Glosses(e.target.value)} placeholder="HELLO MY NAME SARAH" rows={3}
+                      <textarea aria-label="BSL glosses to translate into English" value={d1Glosses} onChange={e => setD1Glosses(e.target.value)} placeholder="HELLO MY NAME SARAH" rows={3}
                         className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2.5 text-[14px] text-white/80 placeholder:text-white/15 focus:outline-none focus:border-[#0e7c6b]/40 resize-none mb-3 font-[inherit]"
                         onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleD1Translate(); }}} />
                       <button onClick={handleD1Translate} disabled={!d1Glosses.trim() || d1Processing} className="bg-white text-[#08090d] font-semibold px-4 py-2 rounded-lg text-[12px] hover:shadow-[0_0_20px_rgba(255,255,255,0.05)] transition-all disabled:opacity-30">Translate to English</button>
@@ -354,7 +355,7 @@ export default function DemoPage() {
                         <span className="text-[13px] font-semibold text-white/70">Type what you want to say</span>
                         <Badge variant="green">Live</Badge>
                       </div>
-                      <textarea value={d2Text} onChange={e => setD2Text(e.target.value)} placeholder="What time is the meeting tomorrow?" rows={3}
+                      <textarea aria-label="English text to translate into BSL" value={d2Text} onChange={e => setD2Text(e.target.value)} placeholder="What time is the meeting tomorrow?" rows={3}
                         className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2.5 text-[14px] text-white/80 placeholder:text-white/15 focus:outline-none focus:border-[#0e7c6b]/40 resize-none mb-3 font-[inherit]"
                         onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleD2Convert(); }}} />
                       <button onClick={handleD2Convert} disabled={!d2Text.trim() || d2Processing} className="bg-white text-[#08090d] font-semibold px-4 py-2 rounded-lg text-[12px] hover:shadow-[0_0_20px_rgba(255,255,255,0.05)] transition-all disabled:opacity-30">Convert to BSL</button>
@@ -389,28 +390,29 @@ export default function DemoPage() {
                       )}
                     </ResultCard>
 
-                    {/* Signing animation preview */}
+                    {/* Signing: the site-wide signing panel plays the sentence */}
                     <ResultCard label="Signing animation">
-                      <div className="border-2 border-dashed border-white/[0.06] rounded-lg h-40 flex flex-col items-center justify-center mb-2 px-3">
-                        <a
-                          href={LOCAL_RELEASE_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#5eead4] hover:text-[#5eead4]/80 transition-colors mb-3"
+                      <div className="border border-white/[0.06] rounded-lg p-4 mb-2 flex flex-col items-start gap-3">
+                        <button
+                          type="button"
+                          onClick={() => document.dispatchEvent(new CustomEvent(BSL_SIGN_REQUEST_EVENT, { detail: { text: d2Echo } }))}
+                          disabled={!d2Echo}
+                          className="bg-[#0e7c6b] text-white font-semibold px-4 py-2 rounded-lg text-[12px] hover:bg-[#0e7c6b]/80 transition-all disabled:opacity-30"
                         >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                          Clone repository and run locally
-                          <span className="text-white/30 font-normal">{LOCAL_VERSION}</span>
-                        </a>
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" className="text-white/10 mb-2"><circle cx="12" cy="5" r="2"/><path d="M12 7v6"/><path d="M8 11l4 2 4-2"/><path d="M8 21l4-6 4 6"/></svg>
-                        <span className="text-[11px] text-white/20 mb-0.5">3D avatar signing preview</span>
-                        <span className="text-[9px] text-white/12">Pose data deployment in progress</span>
+                          Sign it
+                        </button>
+                        <p className="text-[11px] text-white/35 leading-relaxed">
+                          {d2Echo
+                            ? "Opens the signing panel and plays the sentence with the 3D avatar or the 2D skeleton. Words with no sign are fingerspelled."
+                            : "Convert a sentence first, then sign it here."}
+                        </p>
                       </div>
                       <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg px-3 py-2">
                         <p className="text-[10px] text-white/30 leading-relaxed">
-                          Signing animation uses pose frame data for each gloss.
-                          The 3D avatar will animate once pose data is deployed to CDN.
-                          Run locally for full 2D skeleton and 3D character animation now.
+                          Speech input, video recognition and voice need a local GPU:{" "}
+                          <a href={LOCAL_RELEASE_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#5eead4]">
+                            run Signlytic AI {LOCAL_VERSION} locally
+                          </a>.
                         </p>
                       </div>
                     </ResultCard>

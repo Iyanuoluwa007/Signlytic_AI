@@ -85,7 +85,16 @@ function applyMode(mode, forceReload = true) {
 }
 
 // ─── 3D Avatar loading ────────────────────────────────────────────────────────
-async function load3DAvatar(forceGender) {
+let avatarLoadPromise = null;
+// Clicking 3D again, or changing a setting, during the first download
+// started a second download over the first and reported a failure.
+function load3DAvatar(forceGender) {
+  if (avatarLoadPromise) return avatarLoadPromise;
+  avatarLoadPromise = loadAvatarOnce(forceGender).finally(() => { avatarLoadPromise = null; });
+  return avatarLoadPromise;
+}
+
+async function loadAvatarOnce(forceGender) {
   const gender = forceGender || settings.avatarGender || 'male';
 
   // Already loaded? Skip.
@@ -348,6 +357,8 @@ function stop2dAnimation() {
   placeholder.style.display = 'flex';
 }
 
+const MAX_PENDING = 30;
+
 function play2dQueue(queue) {
   stop2dAnimation();
   if (!queue?.length) return;
@@ -381,6 +392,13 @@ function append2dQueue(newSigns) {
     return;
   }
   signQueue2d = signQueue2d.concat(newSigns);
+  // Keep up with live speech: if more than MAX_PENDING signs are waiting,
+  // drop the oldest waiting ones rather than fall minutes behind.
+  const pending = signQueue2d.length - current2dSign - 1;
+  if (pending > MAX_PENDING) {
+    const drop = pending - MAX_PENDING;
+    signQueue2d.splice(current2dSign + 1, drop);
+  }
   // Append only NEW gloss tokens, don't rebuild the row
   const emptyEl = document.getElementById('gloss-empty');
   if (emptyEl) emptyEl.style.display = 'none';
@@ -445,8 +463,14 @@ async function isLocalDashboardRunning() {
   } catch { return false; }
 }
 
+// Words with no sign anywhere (most names) were asked for again every time
+// they appeared. Remember them while this panel is open, so each is asked
+// for once.
+const missingSigns = new Set();
+
 async function loadSignFrames(gloss) {
   const key = gloss.toUpperCase();
+  if (missingSigns.has(key)) return null;
 
   // 1. IndexedDB cache -- only trust if non-empty array
   const cached = await idbGet(key);
@@ -496,6 +520,7 @@ async function loadSignFrames(gloss) {
   } catch (_) {} // silent -- dashboard may not be running
 
   // Not found -- caller will fingerspell
+  missingSigns.add(key);
   return null;
 }
 
@@ -748,9 +773,14 @@ if (btnExclude) {
   });
 }
 
-btn2d.addEventListener('click', () => applyMode('2d'));
+// Save the choice, so the next settings change does not put it back.
+function saveRenderMode(mode) {
+  try { chrome.runtime.sendMessage({ type: 'SETTINGS_UPDATED', patch: { renderMode: mode } }); } catch (_) {}
+}
+btn2d.addEventListener('click', () => { applyMode('2d'); saveRenderMode('2d'); });
 btn3d.addEventListener('click', () => {
   applyMode('3d');
+  saveRenderMode('3d');
   if (!avatarLoaded) load3DAvatar();
 });
 
@@ -810,7 +840,7 @@ function handleMessage(msg) {
       applySettings(msg.settings || {});
       showManualInput((msg.settings?.captionSource || 'auto') === 'manual');
       // Reload avatar if gender changed while in 3D mode
-      if (renderMode === '3d' && msg.settings?.avatarGender !== prev && avatarRenderer) {
+      if (renderMode === '3d' && msg.settings?.avatarGender !== prev && avatarRenderer && !avatarLoadPromise) {
         avatarLoaded = false;
         avatarRenderer.changeGender(msg.settings.avatarGender, (p) => {
           loadingBar.style.width = Math.round(p*100)+'%';
@@ -841,6 +871,14 @@ function handleMessage(msg) {
       break;
     case 'CAPTION_AVAILABLE':
       showCaptionToast(msg.source);
+      break;
+
+    case 'CLEAR_QUEUE':
+      // The page moved on (a new video): stop signing the old one.
+      stop2dAnimation();
+      if (avatarRenderer) avatarRenderer.stopQueue();
+      renderGlosses([], -1);
+      setStatus('listening', 'waiting for captions...');
       break;
   }
 }

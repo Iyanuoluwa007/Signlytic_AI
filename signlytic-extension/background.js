@@ -17,9 +17,14 @@ const DEFAULT_SETTINGS = {
 };
 
 // --- Install / startup ---
+// onInstalled also fires on every extension update and every Chrome update.
+// Writing the defaults each time put every setting back, including
+// switching an extension the user had turned off back on. Keep what is
+// saved, and fill in only settings that have never been saved.
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.sync.set({ settings: DEFAULT_SETTINGS });
-  console.log('[Signlytic] Extension installed. Default settings written.');
+  chrome.storage.sync.get('settings', ({ settings }) => {
+    chrome.storage.sync.set({ settings: { ...DEFAULT_SETTINGS, ...(settings || {}) } });
+  });
 });
 
 // --- Message routing ---

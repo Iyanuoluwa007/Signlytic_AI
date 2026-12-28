@@ -66,9 +66,13 @@ function openPage({
   settings = { enabled: true, captionSource: "auto" },
   excludedSites = [],
   captionsOnPage = false,
+  // Whether a video is playing. Auto mode only falls back to the microphone
+  // while one is, so the video-site tests need one.
+  videoPlaying = true,
 } = {}) {
   const clock = fakeClock();
-  const page = { overlays: 0, micStarts: 0, micRunning: false, statuses: [], toPanel: [], src: null, excludeRequests: 0 };
+  const docListeners = {};
+  const page = { captions: captionsOnPage, captionText: "hello", observers: [], videoPlaying, visibility: "visible", overlays: 0, micStarts: 0, micRunning: false, statuses: [], toPanel: [], src: null, excludeRequests: 0 };
   const stored = { settings, excludedSites, local: {} };
   const listeners = [];
   const windowListeners = [];
@@ -101,7 +105,7 @@ function openPage({
     setInterval: clock.setInterval,
     clearInterval: clock.clearInterval,
     Date: { now: clock.now },
-    MutationObserver: class { observe() {} disconnect() {} },
+    MutationObserver: class { constructor(fn) { this.fn = fn; } observe() { page.observers.push(this.fn); } disconnect() { page.observers = page.observers.filter((f) => f !== this.fn); } },
     chrome: {
       runtime: {
         lastError: null,
@@ -144,12 +148,16 @@ function openPage({
         },
       },
       body: {},
-      querySelector: () => (captionsOnPage ? {} : null),
-      querySelectorAll: () => [],
+      querySelector: (sel) => (sel === "video" ? (page.videoPlaying ? {} : null) : (page.captions ? {} : null)),
+      querySelectorAll: (sel) => (sel === "video"
+        ? (page.videoPlaying ? [{ paused: false, ended: false, readyState: 4 }] : [])
+        : (page.captions ? [{ textContent: page.captionText }] : [])),
+      addEventListener: (event, fn) => { (docListeners[event] = docListeners[event] || []).push(fn); },
+      get visibilityState() { return page.visibility; },
     },
   };
   sandbox.window = {
-    location: { hostname: host, pathname },
+    location: { hostname: host, pathname, href: "https://" + host + pathname },
     innerHeight: 800,
     innerWidth: 1200,
     addEventListener: (event, fn) => { if (event === "message") windowListeners.push(fn); },
@@ -166,6 +174,19 @@ function openPage({
     // A message from the extension's background script or popup.
     receive: (message) => { listeners.forEach((fn) => fn(message)); clock.advance(1); },
     // A window message, as sent by the panel or by the web page itself.
+    sandbox,
+    // The viewer switches to another tab, or back.
+    setVisible: (visible) => {
+      page.visibility = visible ? "visible" : "hidden";
+      (docListeners.visibilitychange || []).forEach((fn) => fn());
+      clock.advance(1);
+    },
+    // The page changes address without reloading, as YouTube does.
+    navigate: (pathname) => {
+      sandbox.window.location.pathname = pathname;
+      sandbox.window.location.href = "https://" + host + pathname;
+      clock.advance(1100);
+    },
     windowMessage: (data, from) => {
       const source = from === "panel" ? frame.contentWindow : pageWindow;
       windowListeners.forEach((fn) => fn({ data, source }));
@@ -276,6 +297,44 @@ test("Auto mode never starts the microphone on shopping, news or lookalike sites
   }
 });
 
+test("switched off: choosing a caption source in the popup starts nothing", () => {
+  for (const captionSource of ["mic", "auto", "captions"]) {
+    const { page, wait, receive } = openPage({ host: "www.youtube.com", settings: OFF_AUTO });
+    wait(1000);
+    receive({ type: "SETTINGS_CHANGED", settings: { enabled: false, captionSource } });
+    wait(10 * 60_000);
+    assert.equal(page.micStarts, 0, `${captionSource}: microphone started while switched off`);
+    assert.equal(page.overlays, 0, `${captionSource}: panel added while switched off`);
+  }
+});
+
+test("an excluded site: choosing Microphone in the popup does not start the microphone there", () => {
+  const { page, wait, receive } = openPage({ host: "example.org", settings: ON_AUTO, excludedSites: ["example.org"] });
+  wait(1000);
+  receive({ type: "SETTINGS_CHANGED", settings: { enabled: true, captionSource: "mic" } });
+  wait(60_000);
+  assert.equal(page.micStarts, 0);
+});
+
+test("switching off through a settings change stops the microphone and removes the panel", () => {
+  const { page, wait, receive } = openPage({ host: "example.org", settings: { enabled: true, captionSource: "mic" } });
+  wait(3000);
+  assert.equal(page.micRunning, true);
+  receive({ type: "SETTINGS_CHANGED", settings: { enabled: false, captionSource: "mic" } });
+  wait(60_000);
+  assert.equal(page.micRunning, false);
+  assert.equal(page.overlays, 0);
+});
+
+test("Auto mode goes back to captions, and turns the microphone off, when captions appear", () => {
+  const { page, wait } = openPage({ host: "www.youtube.com", settings: ON_AUTO });
+  wait(1500 + 6000);
+  assert.equal(page.micRunning, true, "microphone fallback did not start");
+  page.captions = true; // the viewer turns captions on
+  wait(10_000);
+  assert.equal(page.micRunning, false, "microphone still on after captions appeared");
+});
+
 test("Auto mode on a video site with captions uses the captions, not the microphone", () => {
   const { page, wait } = openPage({ host: "www.youtube.com", settings: ON_AUTO, captionsOnPage: true });
   wait(60_000);
@@ -307,13 +366,14 @@ function loadBackground({ tabs, settings }) {
   const sent = [];
   const stored = { settings };
   let onMessage;
+  let onInstalled;
   const sandbox = {
     console: { log() {} },
     setTimeout: () => 0,
     URL,
     chrome: {
       runtime: {
-        onInstalled: { addListener() {} },
+        onInstalled: { addListener: (fn) => { onInstalled = fn; } },
         onMessage: { addListener: (fn) => { onMessage = fn; } },
       },
       storage: {
@@ -333,7 +393,7 @@ function loadBackground({ tabs, settings }) {
   };
   vm.createContext(sandbox);
   vm.runInContext(BACKGROUND, sandbox);
-  return { sent, stored, popupSends: (message) => onMessage(message, {}, () => {}) };
+  return { sent, stored, popupSends: (message) => onMessage(message, {}, () => {}), installed: () => onInstalled({ reason: "update" }) };
 }
 
 const THREE_TABS = [{ id: 1, active: false }, { id: 2, active: true }, { id: 3, active: false }];
@@ -520,4 +580,106 @@ test("a panel opened without a storage key obeys nothing", () => {
   panel.wait(10);
   panel.send({ type: "STATUS", status: "error", message: "no key", token: "a".repeat(32) });
   assert.ok(!panel.shown.includes("no key"));
+});
+
+// ---------------------------------------------------------------------------
+// Found by the browser test session on 28 December 2026 (0.4.5)
+// ---------------------------------------------------------------------------
+
+test("an update keeps the saved settings, including switched off", () => {
+  const { stored, installed } = loadBackground({ tabs: [], settings: { enabled: false, captionSource: "captions", signSpeed: 1.5 } });
+  installed();
+  assert.equal(stored.settings.enabled, false, "an update switched the extension back on");
+  assert.equal(stored.settings.captionSource, "captions");
+  assert.equal(stored.settings.signSpeed, 1.5);
+  assert.ok("avatarGender" in stored.settings, "settings never saved should get their defaults");
+});
+
+test("a first install writes the defaults", () => {
+  const { stored, installed } = loadBackground({ tabs: [], settings: undefined });
+  installed();
+  assert.equal(stored.settings.enabled, true);
+});
+
+test("Auto mode does not switch to the microphone during a pause, once captions have been seen", () => {
+  const { page, wait } = openPage({ host: "www.youtube.com", pathname: "/watch", settings: ON_AUTO, captionsOnPage: true });
+  wait(3000);
+  // A caption is read on this video...
+  page.captionText = "we're no strangers to love";
+  page.observers.forEach((fn) => fn());
+  wait(500);
+  assert.ok(page.toPanel.some((m) => m.type === "TRANSLATE"), "the caption was not signed");
+  page.captions = false;           // ...then an instrumental pause
+  wait(60_000);
+  assert.equal(page.micStarts, 0);
+});
+
+test("a new video starts afresh: queued signs are cleared", () => {
+  const { page, wait, navigate } = openPage({ host: "www.youtube.com", pathname: "/watch", settings: { enabled: true, captionSource: "captions" } });
+  wait(3000);
+  navigate("/watch2");
+  assert.ok(page.toPanel.some((m) => m.type === "CLEAR_QUEUE"), "the panel was not told to clear");
+});
+
+test("Auto mode does not use the microphone on a video site when nothing is playing", () => {
+  const { page, wait } = openPage({ host: "www.netflix.com", settings: ON_AUTO, videoPlaying: false });
+  wait(10 * 60_000);
+  assert.equal(page.micStarts, 0);
+});
+
+test("only the tab being looked at listens", () => {
+  const { page, wait, setVisible } = openPage({ host: "example.org", settings: { enabled: true, captionSource: "mic" } });
+  wait(3000);
+  assert.equal(page.micRunning, true);
+  setVisible(false);
+  assert.equal(page.micRunning, false, "a hidden tab kept listening");
+  wait(60_000);
+  assert.equal(page.micRunning, false, "a hidden tab started listening again");
+  setVisible(true);
+  assert.equal(page.micRunning, true, "the microphone did not come back with the tab");
+});
+
+test("a background tab does not start the microphone at all", () => {
+  // Hidden from the start, as a tab loaded in the background is.
+  const opened = openPage({ host: "example.org", settings: { enabled: true, captionSource: "mic" } });
+  opened.setVisible(false);
+  const before = opened.page.micStarts;
+  opened.wait(60_000);
+  assert.equal(opened.page.micStarts, before);
+});
+
+test("captions: only the words a growing caption adds are signed", () => {
+  const { sandbox } = openPage();
+  const add = sandbox.newCaptionWords;
+  assert.equal(add("", "hello"), "hello");
+  assert.equal(add("hello", "hello and"), "and");
+  assert.equal(add("hello and", "hello and welcome"), "welcome");
+  // A caption box that rolls over to the next line
+  assert.equal(add("people can discover their true talents", "their true talents and passions"), "and passions");
+  assert.equal(add("something else entirely", "a new line"), "a new line");
+  assert.equal(add("hello and welcome", "hello and welcome"), "");
+});
+
+test("captions: YouTube's own settings notice is not signed", () => {
+  const { sandbox } = openPage();
+  assert.equal(sandbox.cleanCaptionText("English (auto-generated) Click for settings"), "");
+  assert.equal(sandbox.cleanCaptionText("English Click for settings so we begin"), "so we begin");
+});
+
+test("Vimeo and Prime Video captions are recognised", () => {
+  const src = fs.readFileSync(path.join(EXTENSION, "content_script.js"), "utf8");
+  assert.match(src, /host: 'vimeo\.com',\s+selector: '\.vp-captions'/);
+  assert.match(src, /host: 'primevideo\.com',\s+selector: '\.timedTextBackground'/);
+});
+
+test("the generic caption match is used only on pages with a video", () => {
+  const withVideo = openPage({ host: "example.org", captionsOnPage: true, videoPlaying: true });
+  assert.ok(withVideo.sandbox.resolveSelector(), "captions next to a video were not found");
+  const noVideo = openPage({ host: "example.org", captionsOnPage: true, videoPlaying: false });
+  assert.equal(noVideo.sandbox.resolveSelector(), null, "page text was treated as captions");
+});
+
+test("the popup reads its version from the manifest", () => {
+  const html = fs.readFileSync(path.join(EXTENSION, "popup", "popup.html"), "utf8");
+  assert.ok(!/v\d+\.\d+\.\d+/.test(html.match(/version-tag[^<]*<\/span>/)[0]), "a version is hard-coded in the popup");
 });

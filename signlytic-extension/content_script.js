@@ -9,15 +9,20 @@ const CAPTION_SELECTORS = [
   { host: 'bbc.co.uk',   selector: '.sp_el',                                 name: 'BBC iPlayer (sp)' },
   // Netflix
   { host: 'netflix.com', selector: '.player-timedtext-text-container span',  name: 'Netflix' },
-  // Amazon Prime
+  // Amazon Prime Video (on amazon.* and on primevideo.com)
   { host: 'amazon.',     selector: '.timedTextBackground',                    name: 'Amazon Prime' },
+  { host: 'primevideo.com', selector: '.timedTextBackground',                 name: 'Prime Video' },
   // All4 / Channel 4
   { host: 'channel4.com',selector: '[data-testid="subtitles"]',              name: 'All4' },
   // Disney+
   { host: 'disneyplus.', selector: '.subtitle-text',                         name: 'Disney+' },
   // Apple TV+
   { host: 'tv.apple.com',selector: '[data-testid="caption-container"]',      name: 'Apple TV+' },
-  // Generic fallback - any element with common caption classes/roles
+  // Vimeo
+  { host: 'vimeo.com',   selector: '.vp-captions',                           name: 'Vimeo' },
+  // Generic fallback - any element with common caption classes/roles.
+  // Used only on pages with a video, so ordinary page text whose class
+  // happens to contain "subtitle" is not read and signed.
   { host: null,          selector: '[class*="caption-window"] span',         name: 'Generic (caption-window)' },
   { host: null,          selector: '[class*="subtitle"] span',               name: 'Generic (subtitle)' },
 ];
@@ -77,7 +82,14 @@ chrome.runtime.onMessage.addListener((msg) => {
     case 'SETTINGS_CHANGED': {
       const prevSource = settings.captionSource;
       settings = msg.settings;
-      if (overlayFrame) postToOverlay({ type: 'SETTINGS_CHANGED', settings });
+      // Switched off: take everything down. Without this, choosing a new
+      // caption source in the popup while switched off restarted detection,
+      // and in Microphone mode started the microphone with no panel showing.
+      if (settings.enabled === false) { removeOverlay(); break; }
+      // No panel on this page (an excluded site, or none added yet): start
+      // nothing here.
+      if (!overlayFrame) break;
+      postToOverlay({ type: 'SETTINGS_CHANGED', settings });
       // Restart detection if caption source changed
       if (msg.settings.captionSource !== prevSource) {
         stopCaptionDetection();
@@ -95,12 +107,28 @@ let iframeTop  = -1; // -1 = not yet initialised
 let iframeLeft = -1;
 function applyIframePos() {
   if (!overlayFrame) return;
-  iframeTop  = Math.max(0, Math.min(window.innerHeight - 100, iframeTop));
-  iframeLeft = Math.max(0, Math.min(window.innerWidth  - 100, iframeLeft));
+  const w = overlayFrame.offsetWidth  || 100;
+  const h = overlayFrame.offsetHeight || 100;
+  iframeTop  = Math.max(0, Math.min(window.innerHeight - h, iframeTop));
+  iframeLeft = Math.max(0, Math.min(window.innerWidth  - w, iframeLeft));
   overlayFrame.style.top    = iframeTop  + 'px';
   overlayFrame.style.left   = iframeLeft + 'px';
   overlayFrame.style.bottom = 'auto';
   overlayFrame.style.right  = 'auto';
+}
+let panelCorner = null;
+function snapToCorner(position) {
+  if (!overlayFrame) return;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const iw = overlayFrame.offsetWidth  || 432;
+  const ih = overlayFrame.offsetHeight || 432;
+  switch (position) {
+    case 'bottom-right': iframeTop = vh-ih-10; iframeLeft = vw-iw-10; break;
+    case 'bottom-left':  iframeTop = vh-ih-10; iframeLeft = 10;       break;
+    case 'top-right':    iframeTop = 10;        iframeLeft = vw-iw-10; break;
+    case 'top-left':     iframeTop = 10;        iframeLeft = 10;       break;
+  }
+  applyIframePos();
 }
 // Module-level message listener -- always active, single registration
 window.addEventListener('message', (e) => {
@@ -113,24 +141,20 @@ window.addEventListener('message', (e) => {
     if (w > 50) {
       overlayFrame.style.width  = (w + PAD * 2) + 'px';
       overlayFrame.style.height = (h + PAD * 2) + 'px';
+      // The corner was worked out with the old size: work it out again, so a
+      // larger panel does not run off the screen.
+      if (panelCorner) snapToCorner(panelCorner); else applyIframePos();
     }
   }
   if (e.data.type === 'DRAG_DELTA') {
+    panelCorner = null; // moved by hand: keep it where it is put
     iframeTop  += e.data.dy;
     iframeLeft += e.data.dx;
     applyIframePos();
   }
   if (e.data.type === 'SET_POSITION') {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const iw = overlayFrame.offsetWidth  || 432;
-    const ih = overlayFrame.offsetHeight || 432;
-    switch (e.data.position) {
-      case 'bottom-right': iframeTop = vh-ih-10; iframeLeft = vw-iw-10; break;
-      case 'bottom-left':  iframeTop = vh-ih-10; iframeLeft = 10;       break;
-      case 'top-right':    iframeTop = 10;        iframeLeft = vw-iw-10; break;
-      case 'top-left':     iframeTop = 10;        iframeLeft = 10;       break;
-    }
-    applyIframePos();
+    panelCorner = e.data.position;
+    snapToCorner(panelCorner);
   }
   if (e.data.type === 'OVERLAY_CLOSED') {
     removeOverlay();
@@ -166,6 +190,9 @@ function injectOverlay() {
     zIndex:        '2147483647',
     border:        'none',
     background:    'transparent',
+    // A dark page's colour scheme would otherwise differ from the panel's,
+    // and Chrome then paints the frame with an opaque white background.
+    colorScheme:   'normal',
     pointerEvents: 'all',
     width:         defW + 'px',
     height:        defH + 'px',
@@ -189,6 +216,18 @@ function injectOverlay() {
     document.documentElement.appendChild(iframe);
   });
 }
+// Single-page sites such as YouTube change video without loading a new
+// page. Treat a change of address as a new page: clear the signs still
+// queued from the last video, and forget that captions were seen.
+let lastHref = window.location.href;
+setInterval(() => {
+  if (window.location.href === lastHref) return;
+  lastHref = window.location.href;
+  captionsSeenHere = false;
+  lastCaptionText = '';
+  lastSentText = '';
+  if (overlayFrame) postToOverlay({ type: 'CLEAR_QUEUE' });
+}, 1000);
 function removeOverlay() {
   stopCaptionDetection();
   stopMic();
@@ -221,6 +260,7 @@ const MIC_FRIENDLY_SITES = [
   { host: /(^|\.)bbc\.co\.uk$/,     path: /^\/iplayer(\/|$)/ },
   { host: /(^|\.)netflix\.com$/ },
   { host: /(^|\.)amazon\.[a-z.]+$/,  path: /^\/gp\/video(\/|$)/ },
+  { host: /(^|\.)primevideo\.com$/ },
   { host: /(^|\.)channel4\.com$/ },
   { host: /(^|\.)disneyplus\.[a-z.]+$/ },
   { host: /^tv\.apple\.com$/ },
@@ -228,6 +268,16 @@ const MIC_FRIENDLY_SITES = [
   { host: /(^|\.)twitch\.tv$/ },
   { host: /(^|\.)dailymotion\.com$/ },
 ];
+// Auto mode falls back to the microphone only while a video is actually
+// playing, so a streaming site's home page or a paused video is left alone.
+function isVideoPlaying() {
+  return Array.from(document.querySelectorAll('video'))
+    .some((v) => !v.paused && !v.ended && v.readyState > 2);
+}
+// Set once captions have been read on this page. A pause in the captions
+// (an instrumental intro, a silence) then waits for them to come back
+// instead of switching to the microphone.
+let captionsSeenHere = false;
 function isMicFriendlySite() {
   const host = window.location.hostname;
   const path = window.location.pathname || '/';
@@ -237,11 +287,15 @@ function resolveSelector() {
   const host = window.location.hostname;
   for (const s of CAPTION_SELECTORS) {
     if (s.host && !host.includes(s.host)) continue;
+    if (!s.host && !document.querySelector('video')) continue;
     if (document.querySelector(s.selector)) return s;
   }
   return null;
 }
 function startCaptionDetection() {
+  // Nothing is read, and the microphone is never used, without a panel on
+  // the page and the extension switched on.
+  if (!overlayFrame || settings.enabled === false) return;
   const source = settings.captionSource || 'auto';
   if (source === 'mic') {
     activeSource = 'mic';
@@ -276,6 +330,7 @@ function waitForCaptions() {
   const source = settings.captionSource || 'auto';
   postToOverlay({ type: 'STATUS', status: 'listening', message: 'scanning for captions...' });
   let elapsed = 0;
+  let playingFor = 0; // seconds without captions while a video plays
   const COUNTDOWN_START = 5;
   captionPollInterval = setInterval(() => {
     if (!overlayFrame) { clearInterval(captionPollInterval); return; }
@@ -292,9 +347,15 @@ function waitForCaptions() {
     }
     // This list existed but was never consulted, so Auto mode asked for the
     // microphone on every kind of website after 5 seconds without captions.
-    const micFallback = source === 'auto' && isMicFriendlySite();
-    if (micFallback) {
-      const remaining = COUNTDOWN_START - elapsed;
+    const micFallback = source === 'auto' && isMicFriendlySite() && !captionsSeenHere;
+    if (micFallback && !isVideoPlaying()) {
+      // Nothing playing: keep scanning, and start the countdown afresh
+      // once a video plays.
+      if (playingFor > 0) postToOverlay({ type: 'STATUS', status: 'listening', message: 'scanning for captions...' });
+      playingFor = 0;
+    } else if (micFallback) {
+      playingFor++;
+      const remaining = COUNTDOWN_START - playingFor;
       if (remaining > 0) {
         postToOverlay({ type: 'COUNTDOWN', seconds: remaining, message: 'No captions. Audio in ' + remaining + '...' });
       } else if (remaining === 0) {
@@ -326,6 +387,13 @@ function startBackgroundCaptionPoll() {
     if (!overlayFrame) { stopBackgroundCaptionPoll(); return; }
     if (captionNotifyCount >= CAPTION_NOTIFY_MAX) { stopBackgroundCaptionPoll(); return; }
     const selector = resolveSelector();
+    // Auto mode prefers captions: once they appear, switch to them and turn
+    // the microphone off, rather than signing the audio under the captions.
+    if (selector && (settings.captionSource || 'auto') === 'auto') {
+      stopBackgroundCaptionPoll();
+      switchToCaptions();
+      return;
+    }
     if (selector) {
       captionNotifyCount++;
       postToOverlay({ type: 'CAPTION_AVAILABLE', source: selector.name, count: captionNotifyCount });
@@ -374,16 +442,15 @@ function watchCaptionNode(selector) {
   captionObserver = new MutationObserver(() => {
     const nodes = document.querySelectorAll(selector);
     if (!nodes.length) return;
-    const text = Array.from(nodes)
+    const text = cleanCaptionText(Array.from(nodes)
       .map(n => n.textContent.trim())
       .filter(Boolean)
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (text && text !== lastSentText) {
+      .join(' '));
+    if (text && text !== lastCaptionText) {
       lastCaptionSeen = Date.now();
+      captionsSeenHere = true;
       resetWatchdog();
-      debouncedSend(text, 'captions');
+      debouncedCaption(text);
     }
   });
   resetWatchdog(); // start watchdog immediately
@@ -404,6 +471,11 @@ function stopCaptionDetection() {
 }
 // - Microphone fallback (Web Speech API) -
 function startMic() {
+  if (!overlayFrame || settings.enabled === false) return;
+  // Only the tab being looked at listens. Two tabs listening at once took
+  // the microphone from each other and restarted dozens of times a second.
+  if (document.visibilityState === 'hidden') { micWaitingForTab = true; return; }
+  micWaitingForTab = false;
   if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
     console.warn('[Signlytic] Web Speech API not available in this browser.');
     postToOverlay({ type: 'STATUS', status: 'error', message: 'Speech recognition not available' });
@@ -476,7 +548,7 @@ function startMic() {
       try {
         // Only auto-restart if user explicitly set captionSource to 'mic',
         // and only if this recognition instance is still the active one
-        if (rec === speechRecognition && overlayFrame && settings.enabled && (settings.captionSource === 'mic' || (settings.captionSource === 'auto' && activeSource === 'mic'))) {
+        if (rec === speechRecognition && overlayFrame && settings.enabled && document.visibilityState !== 'hidden' && (settings.captionSource === 'mic' || (settings.captionSource === 'auto' && activeSource === 'mic'))) {
           speechRecognition.start();
         }
       } catch (_) {}
@@ -488,14 +560,21 @@ function startMic() {
       postToOverlay({ type: 'STATUS', status: 'error', message: 'Speech recognition keeps aborting' });
       return;
     }
-    if (aborted > 0) {
-      setTimeout(restart, 500 * aborted);
-      return;
-    }
-    restart();
+    // Always wait a little: an instant restart could spin many times a
+    // second when recognition keeps ending straight away.
+    setTimeout(restart, aborted > 0 ? 500 * aborted : 300);
   };
   speechRecognition.start();
 }
+let micWaitingForTab = false;
+document.addEventListener('visibilitychange', () => {
+  const micWanted = settings.captionSource === 'mic' || (settings.captionSource === 'auto' && activeSource === 'mic');
+  if (document.visibilityState === 'hidden') {
+    if (speechRecognition && micWanted) { stopMic(); micWaitingForTab = true; }
+  } else if (micWaitingForTab && micWanted) {
+    startMic();
+  }
+});
 function stopMic() {
   if (speechRecognition) {
     speechRecognition.onend = null; // prevent auto-restart
@@ -504,6 +583,42 @@ function stopMic() {
   }
 }
 // - Debounced text send -
+// YouTube puts its own notice ("English (auto-generated) Click for
+// settings") in the caption box; it is not speech.
+function cleanCaptionText(text) {
+  return text
+    .replace(/(\S+\s+)?(\(auto-generated\)\s+)?Click for settings/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+// Auto-generated captions grow a word at a time ("HELLO", "HELLO AND",
+// "HELLO AND WELCOME") and roll over line by line. Sending each version
+// whole signed the same words many times over and let the queue fall
+// minutes behind. Only the words added since the last caption are sent.
+function newCaptionWords(prev, next) {
+  const a = prev ? prev.split(' ') : [];
+  const b = next.split(' ');
+  const norm = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
+  // Longest end of the previous caption that the new one starts with.
+  for (let k = Math.min(a.length, b.length); k > 0; k--) {
+    let match = true;
+    for (let i = 0; i < k; i++) {
+      if (norm(a[a.length - k + i]) !== norm(b[i])) { match = false; break; }
+    }
+    if (match) return b.slice(k).join(' ');
+  }
+  return next;
+}
+let lastCaptionText = '';
+let captionTimer = null;
+function debouncedCaption(text) {
+  clearTimeout(captionTimer);
+  captionTimer = setTimeout(() => {
+    const added = newCaptionWords(lastCaptionText, text);
+    lastCaptionText = text;
+    if (added) postToOverlay({ type: 'TRANSLATE', text: added, source: 'captions' });
+  }, 150);
+}
 function debouncedSend(text, source) {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
