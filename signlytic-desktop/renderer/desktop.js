@@ -24,7 +24,7 @@ const canvas3d = document.getElementById("canvas-3d");
 let mode = "2d";
 let engine2d = null;
 let engine3d = null;
-let avatarLoading = false;
+let loading3d = null;  // promise while the 3D avatar is being loaded
 
 function activeEngine() {
   return mode === "3d" ? engine3d : engine2d;
@@ -59,9 +59,16 @@ function ensure2d() {
   return engine2d;
 }
 
-async function ensure3d() {
-  if (engine3d || avatarLoading) return engine3d;
-  avatarLoading = true;
+// Callers that arrive while the avatar is loading share that one load. Returning
+// early instead would tell them there is no avatar, and their sentence would be
+// dropped.
+function ensure3d() {
+  if (engine3d) return Promise.resolve(engine3d);
+  if (!loading3d) loading3d = load3d().finally(() => { loading3d = null; });
+  return loading3d;
+}
+
+async function load3d() {
   try {
     setStatus("Loading 3D avatar model...");
     const a = new ThreeAvatarRenderer(canvas3d, { gender: "male", transparent: true, speed });
@@ -78,8 +85,6 @@ async function ensure3d() {
   } catch (err) {
     setStatus("3D avatar failed: " + (err && err.message ? err.message : err));
     return null;
-  } finally {
-    avatarLoading = false;
   }
 }
 
@@ -94,6 +99,10 @@ function setMode(next) {
   document.getElementById("mode-3d").classList.toggle("active", next === "3d");
   if (next === "3d") ensure3d(); else ensure2d();
   setTimeout(fitEngines, 0);
+  // stopQueue above cut the current sentence off without reporting it as
+  // finished, so nothing after it would ever be signed. Sign it again from the
+  // start on the new renderer.
+  if (current) playCurrent();
 }
 
 document.getElementById("mode-2d").addEventListener("click", () => setMode("2d"));
@@ -187,6 +196,8 @@ document.getElementById("win-close").addEventListener("click", () => window.sign
 // than cutting the current one off mid-sign.
 const pending = [];
 let playing = false;
+let current = null;  // { glosses, queue } of the sentence being signed
+let playId = 0;      // goes up on every start, so an outdated one can tell
 
 function renderGlosses(glosses, activeIdx) {
   glossStrip.innerHTML = "";
@@ -207,24 +218,39 @@ async function playNext() {
     setStatus(text);
     const { glosses, queue } = await window.signlyticSigns.buildQueue(text);
     if (!glosses.length) { playing = false; return playNext(); }
-    renderGlosses(glosses, -1);
-
-    const engine = mode === "3d" ? (engine3d || await ensure3d()) : ensure2d();
-    if (!engine) { playing = false; return playNext(); }
-
-    engine.playQueue(
-      queue,
-      (idx) => renderGlosses(glosses, idx),
-      () => {
-        renderGlosses(glosses, -1);
-        playing = false;
-        playNext();
-      }
-    );
+    current = { glosses, queue };
   } catch (err) {
     setStatus("Could not sign that: " + (err && err.message ? err.message : err));
     playing = false;
+    return playNext();
+  }
+  return playCurrent();
+}
+
+// Signs the current sentence from its start on the selected renderer. Called
+// again if the renderer is switched part way through.
+async function playCurrent() {
+  const id = ++playId;
+  const { glosses, queue } = current;
+  const finished = () => {
+    if (id !== playId) return;
+    renderGlosses(glosses, -1);
+    current = null;
+    playing = false;
     playNext();
+  };
+
+  renderGlosses(glosses, -1);
+  try {
+    const engine = mode === "3d" ? await ensure3d() : ensure2d();
+    // The renderer was switched again while the avatar was loading
+    if (id !== playId) return;
+    if (!engine) return finished();
+    engine.playQueue(queue, (idx) => renderGlosses(glosses, idx), finished);
+  } catch (err) {
+    if (id !== playId) return;
+    setStatus("Could not sign that: " + (err && err.message ? err.message : err));
+    finished();
   }
 }
 
