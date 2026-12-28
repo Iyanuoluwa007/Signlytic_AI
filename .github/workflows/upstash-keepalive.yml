@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '0 8 */5 * *'
   workflow_dispatch:
+# Uses only the two secrets below, so it needs no access to the repository.
+permissions: {}
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -28,7 +30,7 @@ jobs:
           case "${BASE_URL}" in
             https://*.upstash.io) echo "URL format looks correct (https + upstash.io)";;
             https://*) echo "::warning::https but host is not *.upstash.io";;
-            *) echo "::error::URL does not start with https:// — check the secret";;
+            *) echo "::error::URL does not start with https://, check the secret";;
           esac
 
           HTTP_CODE=$(curl -s -o /tmp/resp.txt -w "%{http_code}" \
