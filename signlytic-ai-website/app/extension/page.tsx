@@ -13,7 +13,7 @@ const DOWNLOAD_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/release
 // Desktop builds. The app and the extension are released from the overlay
 // repo, separately from the main project, so the two version streams do not
 // have to move together. Both platforms ship from the same tag.
-const DESKTOP_WINDOWS_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.11/Signlytic.AI.Setup.0.3.11.exe";
+const DESKTOP_WINDOWS_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI.Setup.0.3.12.exe";
 // Universal build, Apple silicon and Intel in one file, which is why it is
 // larger than the Windows installer.
 const DESKTOP_MAC_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.11/Signlytic.AI-0.3.11-universal.dmg";
@@ -295,7 +295,8 @@ export default function ExtensionPage() {
             <br />
             macOS 13 or newer, Apple silicon and Intel &middot; not notarised, so the first time choose Open Anyway in System Settings, Privacy and Security
             <br />
-            Both free, and both on 0.3.11 with every 3D avatar fix so far.
+            Both free. Windows is on 0.3.12; the Mac build is on 0.3.11, which does not yet
+            have the 0.3.12 security update and fixes, because it has to be rebuilt on a Mac.
           </p>
         </div>
       </section>

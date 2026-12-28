@@ -6,13 +6,12 @@ that is still outstanding, in the order it is worth doing.
 
 You are on a Mac. Everything here needs a Mac, which is why it is not done.
 
-**State as of 12 October 2026.** `main` is pushed. Both platforms are released
-at 0.3.11 from the same `desktop-v0.3.11` tag; the Mac build was made on the
-Mac on 12 October, ad-hoc signed, and is no longer pinned in
-`scripts/check_versions.py`. `python scripts/check_versions.py --remote` exits
-0 on what is pushed, so if it fails after your changes, it is your changes.
-Task 1 is done until the renderer changes again; Tasks 2 and 3 are still
-open.
+**State as of 28 December 2026.** Windows is released at 0.3.12. The Mac is on
+0.3.11 and pinned there in `scripts/check_versions.py`. 0.3.12 updates Electron
+from 43.0.0 to 43.10.1, which fixes 12 published vulnerabilities, so **Task 1
+is open again and comes first**. `python scripts/check_versions.py --remote`
+exits 0 on what is pushed, so if it fails after your changes, it is your
+changes. Tasks 2 and 3 are still open.
 
 The Mac has no GitHub access. The last round worked like this, and should again:
 the Mac builds, verifies and checks the dmg, leaves it in
@@ -33,7 +32,24 @@ shared between both platforms.
 
 ---
 
-## Task 1: rebuild and release the Mac app at 0.3.11 (DONE)
+## Task 1: rebuild and release the Mac app at 0.3.12 (OPEN)
+
+Follow the 0.3.11 recipe below with 0.3.12 in place of 0.3.11. What differs:
+
+- Run `npm ci` in `signlytic-desktop/` first. Without it the build silently uses
+  the old Electron. `node_modules/electron/dist/version` must say 43.10.1; if
+  that file is missing, run `node node_modules/electron/install.js`.
+- `electron-builder` also moved, from 26.15.3 to 26.18.1. It has been checked on
+  Windows only, so check the signing and the entitlements with care.
+- The new marker in `avatar3d.js` is `_showLetters`: in 3D, a word with no sign
+  shows its letters. "Hello" is a word to test it with.
+- The code that splits captions into sentences changed
+  (`main/captions/caption-assembler.js`) and is shared with the Mac helper, but
+  was tested on Windows only.
+- Test captions from the microphone and from system audio end to end. That has
+  not been done on any Mac build yet.
+
+### The 0.3.11 round, kept as the recipe
 
 **Done on 12 October 2026.** The Mac is released at 0.3.11 alongside Windows
 and un-pinned. There was no Mac 0.3.10. Keep this section as the recipe for the

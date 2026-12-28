@@ -140,11 +140,11 @@ setup.
 A floating signing avatar that signs whatever your computer is saying, in any
 application, not only in a browser.
 
-**[Download for Windows](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.11/Signlytic.AI.Setup.0.3.11.exe)**
+**[Download for Windows](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI.Setup.0.3.12.exe)**
 &nbsp;|&nbsp;
 **[Download for Mac](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.11/Signlytic.AI-0.3.11-universal.dmg)**
 &nbsp;|&nbsp;
-[release notes](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/tag/desktop-v0.3.11)
+[release notes](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/tag/desktop-v0.3.12)
 
 The two platforms reach the same place by different routes. On Windows the app
 reads the Live Captions window, so it needs Windows 11 22H2 or newer. On macOS
@@ -163,11 +163,11 @@ that no longer works. macOS also asks for microphone and speech recognition
 permission the first time captions start, and for screen recording if you pick
 system audio, which is how it gates capturing what other apps play.
 
-Both platforms are on 0.3.11, which carries every 3D avatar fix so far: where
-the hands are placed, the female avatar, the hand and finger shapes, finger
-motion that looks natural (no tremor, no claws, relaxed hands at rest, no hands
-sinking into the body), and each hand on the right arm where the capture's hand
-tracker had swapped left and right.
+The two platforms are not on the same version. Windows is on 0.3.12, which
+updates the Electron runtime with its security fixes, signs speech from Live
+Captions that was missed before, and has the 3D avatar show the letters of words
+that have no sign. The Mac is on 0.3.11, which carries every earlier 3D avatar
+fix but not the 0.3.12 changes, because a Mac build has to be produced on a Mac.
 
 See [signlytic-desktop/](signlytic-desktop/) for how the app is put together and
 how to build it, and [docs/MACOS_NEXT_SESSION.md](docs/MACOS_NEXT_SESSION.md) for
