@@ -11,8 +11,11 @@ nothing is pinned in `scripts/check_versions.py`. The Mac dmg was built and
 tested on 31 December 2026 (macOS 27.3.1, Apple M5; captions from the
 microphone and from system audio passed end to end), so Task 1 is done.
 `python scripts/check_versions.py --remote` exits 0 on what is pushed, so if it
-fails after your changes, it is your changes. Tasks 2 and 3 are still open, and
-so is the caption helper's doubled buffer noted under Task 1.
+fails after your changes, it is your changes. Tasks 2 and 3 are still open.
+**0.3.13 is next:** it fixes the doubled caption buffer and the Screen Recording
+message, both in the Swift helper. It compiles cleanly for arm64 and x86_64
+(checked on the Mac, 31 December 2026) but has not been tested yet. Follow
+`docs/MAC_0.3.13_PROMPT.md`.
 
 The Mac has no GitHub access. The last round worked like this, and should again:
 the Mac builds, verifies and checks the dmg, leaves it in
@@ -42,13 +45,13 @@ out identical to 0.3.11. Every signing and caption test passed on both sources.
 Not tested: Intel Macs, other macOS versions, the quarantined Open Anyway flow
 on this build, and real voices.
 
-One finding worth fixing later: the Swift helper
-(`main/captions/mac/caption-source.swift`) puts each sentence into its buffer
-twice, once after a second of silence and again when the recogniser's late
-final result arrives. Nothing is signed twice, because the shared assembler
-drops a sentence it has already released, but a speaker who really says the
-same sentence twice in a row is signed once. Logs from 0.3.7 show the same, so
-it is not new. A refused permission used to leave only "code 5" in the status line, because
+Two findings, both fixed for 0.3.13 and waiting for a Mac build. The Swift
+helper (`main/captions/mac/caption-source.swift`) put each sentence into its
+buffer twice, once after a second of silence and again when the recogniser's
+late final result arrived (seen since 0.3.7). Nothing was signed twice, because
+the shared assembler drops a sentence it has already released. Its
+Screen Recording message also said "start captions again" where the app had to
+be reopened. A refused permission used to leave only "code 5" in the status line, because
 the exit status replaced the helper's clearer message straight away. Fixed in
 `caption-stream.js` after 0.3.12, so it ships in the next desktop release.
 

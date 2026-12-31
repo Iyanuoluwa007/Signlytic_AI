@@ -158,9 +158,54 @@ final class RollingBuffer {
     private var committed = ""
     private var live = ""
     private var lastChange = Date()
+    // The current segment as recognition last reported it, and how much of it
+    // silence has already committed. Recognition keeps reporting the whole
+    // segment after a pause, so without this a sentence committed after a
+    // second of silence was added again when the late final result arrived:
+    // the buffer read "Do you take the bus to work? Do you take the bus to
+    // work?" after one was spoken. Observed on every Mac build up to 0.3.12.
+    private var segment = ""
+    private var settled = ""
 
-    func setLive(_ text: String) -> String {
+    // The part of a segment that silence has not committed yet.
+    private func freshLocked(_ text: String) -> String {
+        guard !settled.isEmpty else { return text }
+        // A new segment shares nothing with the settled one, so all of it is new.
+        if RollingBuffer.isNewSegment(after: settled, text) {
+            settled = ""
+            return text
+        }
+        return RollingBuffer.dropWords(RollingBuffer.words(settled).count, from: text)
+    }
+
+    // The text after its first n words, counted the same way as words().
+    static func dropWords(_ n: Int, from text: String) -> String {
+        var seen = 0
+        var inWord = false
+        var idx = text.startIndex
+        while idx < text.endIndex {
+            let c = text[idx]
+            let isWordChar = c.isLetter || c.isNumber
+            if isWordChar && !inWord {
+                if seen == n { return String(text[idx...]) }
+                seen += 1
+            }
+            inWord = isWordChar
+            idx = text.index(after: idx)
+        }
+        return ""
+    }
+
+    // A request has ended, so the next text starts a segment from nothing.
+    private func endSegmentLocked() {
+        segment = ""
+        settled = ""
+    }
+
+    func setLive(_ incoming: String) -> String {
         lock.lock(); defer { lock.unlock() }
+        let text = freshLocked(incoming)
+        segment = incoming
         // Recognition does not always announce that an utterance is over. It
         // reports no final result and no error, and simply starts reporting a
         // new segment: "the weather is good today" is followed by "Thank",
@@ -193,6 +238,7 @@ final class RollingBuffer {
         lock.lock(); defer { lock.unlock() }
         guard !live.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         guard now.timeIntervalSince(lastChange) >= after else { return nil }
+        settled = segment
         return commitLocked()
     }
 
@@ -219,7 +265,8 @@ final class RollingBuffer {
 
     func commitLive(_ text: String) -> String {
         lock.lock(); defer { lock.unlock() }
-        live = text
+        live = freshLocked(text)
+        defer { endSegmentLocked() }
         return commitLocked()
     }
 
@@ -230,6 +277,7 @@ final class RollingBuffer {
     // with "The weather is good today" recognised in full and then dropped.
     func commitPending() -> String {
         lock.lock(); defer { lock.unlock() }
+        defer { endSegmentLocked() }
         return commitLocked()
     }
 
@@ -303,6 +351,15 @@ final class Recogniser {
     private let lock = NSLock()
     private var announcedListening = false
     private var restarting = false
+    // Counts requests. A replaced request can still report: finishing it
+    // produces a last result or a cancellation. Acting on those added its text
+    // a second time and restarted the healthy request that replaced it.
+    private var generation = 0
+
+    private func isCurrent(_ g: Int) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return g == generation
+    }
 
     init(locale: String) {
         guard let r = SFSpeechRecognizer(locale: Locale(identifier: locale)) else {
@@ -318,6 +375,7 @@ final class Recogniser {
 
     func start() {
         lock.lock()
+        let myGeneration = generation
         let req = SFSpeechAudioBufferRecognitionRequest()
         // Without punctuation the assembler never sees a sentence end, so
         // nothing is ever released and the avatar stays still. This one line
@@ -335,6 +393,13 @@ final class Recogniser {
 
         task = recogniser.recognitionTask(with: req) { [weak self] result, error in
             guard let self = self else { return }
+            // Its text was already kept when it was replaced (commitPending).
+            guard self.isCurrent(myGeneration) else {
+                if result?.isFinal == true || error != nil {
+                    emit(["type": "debug", "message": "ignored a late report from a replaced request"])
+                }
+                return
+            }
             if let result = result {
                 let text = result.bestTranscription.formattedString
                 if !self.announcedListening && !text.isEmpty {
@@ -396,6 +461,7 @@ final class Recogniser {
             return
         }
         restarting = true
+        generation += 1
         let req = request
         let currentTask = task
         request = nil
@@ -540,7 +606,7 @@ final class SystemAudioSource: NSObject, SCStreamOutput, SCStreamDelegate {
         do {
             content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
         } catch {
-            fail("macOS has not granted screen recording, which is how it allows system audio to be captured. Allow Signlytic AI under System Settings, Privacy and Security, Screen and System Audio Recording, then start captions again.", EXIT_NO_SCREEN_PERMISSION)
+            fail("macOS has not granted screen recording, which is how it allows system audio to be captured. Allow Signlytic AI under System Settings, Privacy and Security, Screen and System Audio Recording, then quit Signlytic AI and open it again.", EXIT_NO_SCREEN_PERMISSION)
         }
         guard let display = content.displays.first else {
             fail("no display was found to capture system audio from", EXIT_ERROR)
@@ -707,7 +773,7 @@ requestSpeechPermission {
                 try await source.start()
                 status("idle", "listening to system audio")
             } catch {
-                fail("macOS has not granted screen recording, which is how it allows system audio to be captured. Allow Signlytic AI under System Settings, Privacy and Security, Screen and System Audio Recording, then start captions again.", EXIT_NO_SCREEN_PERMISSION)
+                fail("macOS has not granted screen recording, which is how it allows system audio to be captured. Allow Signlytic AI under System Settings, Privacy and Security, Screen and System Audio Recording, then quit Signlytic AI and open it again.", EXIT_NO_SCREEN_PERMISSION)
             }
         }
     }
