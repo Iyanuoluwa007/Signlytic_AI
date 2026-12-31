@@ -158,54 +158,9 @@ final class RollingBuffer {
     private var committed = ""
     private var live = ""
     private var lastChange = Date()
-    // The current segment as recognition last reported it, and how much of it
-    // silence has already committed. Recognition keeps reporting the whole
-    // segment after a pause, so without this a sentence committed after a
-    // second of silence was added again when the late final result arrived:
-    // the buffer read "Do you take the bus to work? Do you take the bus to
-    // work?" after one was spoken. Observed on every Mac build up to 0.3.12.
-    private var segment = ""
-    private var settled = ""
 
-    // The part of a segment that silence has not committed yet.
-    private func freshLocked(_ text: String) -> String {
-        guard !settled.isEmpty else { return text }
-        // A new segment shares nothing with the settled one, so all of it is new.
-        if RollingBuffer.isNewSegment(after: settled, text) {
-            settled = ""
-            return text
-        }
-        return RollingBuffer.dropWords(RollingBuffer.words(settled).count, from: text)
-    }
-
-    // The text after its first n words, counted the same way as words().
-    static func dropWords(_ n: Int, from text: String) -> String {
-        var seen = 0
-        var inWord = false
-        var idx = text.startIndex
-        while idx < text.endIndex {
-            let c = text[idx]
-            let isWordChar = c.isLetter || c.isNumber
-            if isWordChar && !inWord {
-                if seen == n { return String(text[idx...]) }
-                seen += 1
-            }
-            inWord = isWordChar
-            idx = text.index(after: idx)
-        }
-        return ""
-    }
-
-    // A request has ended, so the next text starts a segment from nothing.
-    private func endSegmentLocked() {
-        segment = ""
-        settled = ""
-    }
-
-    func setLive(_ incoming: String) -> String {
+    func setLive(_ text: String) -> String {
         lock.lock(); defer { lock.unlock() }
-        let text = freshLocked(incoming)
-        segment = incoming
         // Recognition does not always announce that an utterance is over. It
         // reports no final result and no error, and simply starts reporting a
         // new segment: "the weather is good today" is followed by "Thank",
@@ -225,8 +180,8 @@ final class RollingBuffer {
         return joinedLocked()
     }
 
-    // Commits the current utterance once it has stopped changing. This is the
-    // main way a sentence gets closed off, because recognition gives no final
+    // Whether the current utterance has stopped changing. Silence is the main
+    // way a sentence gets closed off, because recognition gives no final
     // result and no error when a speaker simply stops.
     //
     // Divergence alone is not enough to decide an utterance ended: recognition
@@ -234,12 +189,20 @@ final class RollingBuffer {
     // looks exactly like a new segment. Committing on that produced fragments
     // like "Calligraphy hair." in testing, from speech that was really one
     // sentence still being corrected. Silence is the reliable signal.
-    func commitIfSettled(_ now: Date, _ after: TimeInterval) -> String? {
+    //
+    // It only answers whether the utterance has settled. The commit itself is
+    // done by ending the recognition request (Recogniser.endUtterance), because
+    // recognition reports the finished sentence once more after a pause. If the
+    // request is left running, that late report lands on top of the committed
+    // sentence and the buffer holds it twice: "Do you take the bus to work? Do
+    // you take the bus to work?", seen on every Mac build up to 0.3.12. Trying
+    // to cut the repeat back off by counting words (0.3.13 test builds) let
+    // stray words through when the late report was reworded ("London
+    // London."), and swallowed a sentence the speaker really said twice.
+    func isSettled(_ now: Date, _ after: TimeInterval) -> Bool {
         lock.lock(); defer { lock.unlock() }
-        guard !live.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        guard now.timeIntervalSince(lastChange) >= after else { return nil }
-        settled = segment
-        return commitLocked()
+        guard !live.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return now.timeIntervalSince(lastChange) >= after
     }
 
     private static func words(_ text: String) -> [String] {
@@ -265,8 +228,7 @@ final class RollingBuffer {
 
     func commitLive(_ text: String) -> String {
         lock.lock(); defer { lock.unlock() }
-        live = freshLocked(text)
-        defer { endSegmentLocked() }
+        live = text
         return commitLocked()
     }
 
@@ -277,7 +239,6 @@ final class RollingBuffer {
     // with "The weather is good today" recognised in full and then dropped.
     func commitPending() -> String {
         lock.lock(); defer { lock.unlock() }
-        defer { endSegmentLocked() }
         return commitLocked()
     }
 
@@ -331,6 +292,8 @@ var lastEmitted = ""
 // two do not stack into a noticeable delay before the avatar starts signing.
 let COMMIT_AFTER_SILENCE = 1.0
 var settleTimer: DispatchSourceTimer?
+// Set once the recogniser exists, further down.
+var endUtterance: (() -> Void)?
 
 func publish(_ text: String) {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -393,7 +356,8 @@ final class Recogniser {
 
         task = recogniser.recognitionTask(with: req) { [weak self] result, error in
             guard let self = self else { return }
-            // Its text was already kept when it was replaced (commitPending).
+            // Its text was already kept when it was replaced (commitPending). This
+            // is also what drops the late repeat of a sentence that silence ended.
             guard self.isCurrent(myGeneration) else {
                 if result?.isFinal == true || error != nil {
                     emit(["type": "debug", "message": "ignored a late report from a replaced request"])
@@ -448,6 +412,13 @@ final class Recogniser {
         timer.setEventHandler { [weak self] in self?.beginRestart() }
         timer.resume()
         recycleTimer = timer
+    }
+
+    // The speaker has paused long enough for the utterance to count as finished.
+    // Retiring the request commits it (beginRestart) and means its late final
+    // report is ignored rather than added again.
+    func endUtterance() {
+        beginRestart()
     }
 
     // One way in and out of a restart, whether it was asked for by the recycle
@@ -710,8 +681,8 @@ func startSettleTimer() {
     let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global())
     timer.schedule(deadline: .now() + 0.3, repeating: 0.3)
     timer.setEventHandler {
-        if let text = buffer.commitIfSettled(Date(), COMMIT_AFTER_SILENCE) {
-            publish(text)
+        if buffer.isSettled(Date(), COMMIT_AFTER_SILENCE) {
+            endUtterance?()
         }
     }
     timer.resume()
@@ -721,6 +692,7 @@ func startSettleTimer() {
 status("starting", "preparing \(sourceKind == "mic" ? "microphone" : "system audio") captions")
 
 let recogniser = Recogniser(locale: localeIdentifier)
+endUtterance = { recogniser.endUtterance() }
 var micSource: MicrophoneSource?
 var systemSource: AnyObject?
 

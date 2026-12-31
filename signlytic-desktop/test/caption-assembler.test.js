@@ -187,3 +187,57 @@ test("history is bounded, so the oldest sentences are eventually forgotten", () 
   assert.equal(a.seen.has(normalise("Sentence number 204 here.")), true);
   assert.equal(a.seen.has(normalise("Sentence number 0 here.")), false);
 });
+
+// A sentence the speaker really says twice is in the buffer twice. Each copy
+// is new speech; the same copy read again is not.
+function release(a, steps) {
+  const out = [];
+  for (const [t, buf] of steps) out.push(...a.push(buf, t));
+  return out;
+}
+
+test("a sentence said twice in a row is released twice", () => {
+  const { a, history } = primed();
+  const out = release(a, [
+    [1000, history + " Thank you very much."],
+    [5000, history + " Thank you very much. Thank you very much."],
+    [9000, history + " Thank you very much. Thank you very much. Good night."],
+  ]);
+  assert.deepEqual(out, ["Thank you very much.", "Thank you very much."]);
+});
+
+test("the second copy is released when it has no full stop yet", () => {
+  const { a, history } = primed();
+  const out = [];
+  out.push(...a.push(history + " Thank you very much.", 1000));
+  out.push(...a.push(history + " Thank you very much.", 3000));
+  out.push(...a.push(history + " Thank you very much. Thank you very much", 5000));
+  out.push(...a.push(history + " Thank you very much. Thank you very much", 8000));
+  assert.deepEqual(out, ["Thank you very much.", "Thank you very much"]);
+  // The full stop arriving later does not release it a third time.
+  assert.deepEqual(a.push(history + " Thank you very much. Thank you very much. Bye now", 9000), []);
+});
+
+test("reading the same buffer again does not release a sentence again", () => {
+  const { a, history } = primed();
+  const buf = history + " Thank you very much. Good night";
+  const out = [];
+  for (const t of [1000, 3000, 6000, 9000]) out.push(...a.push(buf, t));
+  out.push(...a.push(buf + ".", 12000), ...a.push(buf + ".", 20000));
+  assert.deepEqual(out, ["Thank you very much.", "Good night"]);
+});
+
+test("a repeat already on screen when the reader attached is not replayed", () => {
+  const a = new CaptionAssembler();
+  assert.deepEqual(a.push("Thank you very much. Thank you very much.", 0), []);
+  assert.deepEqual(a.push("Thank you very much. Thank you very much. Hello there.", 2000), []);
+  assert.deepEqual(a.push("Thank you very much. Thank you very much. Hello there. Bye", 5000), ["Hello there."]);
+});
+
+test("a sentence revised by punctuation alone is still not a repeat", () => {
+  const { a, history } = primed();
+  const out = [];
+  out.push(...a.push(history + " Yesterday. Thank you, everyone.", 1000));
+  out.push(...a.push(history + " Yesterday, thank you, everyone. Bye", 3000));
+  assert.deepEqual(out.filter((s) => /thank/i.test(s)).length, 1);
+});

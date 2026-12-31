@@ -12,7 +12,9 @@
 //   2. Only releases a sentence once it is settled - either more text has
 //      arrived after it, or it has stopped changing for a moment.
 //   3. Matches on normalised text, so a late punctuation or casing fix does
-//      not make an already-emitted sentence look new.
+//      not make an already-emitted sentence look new. It counts copies, so a
+//      sentence the speaker really says twice in a row, which is in the buffer
+//      twice, is still released twice.
 //   4. Releases the words after the last full stop once they stop changing.
 //      Live Captions adds the full stop only when more is said, so the last
 //      thing said before a pause would otherwise never be released. When the
@@ -131,6 +133,13 @@ class CaptionAssembler {
     // whatever was already on screen so prior speech is never replayed.
     this.seen = new Set();
     this.seenOrder = [];
+    // How many copies of each sentence have been released or were already on
+    // screen, so a second copy in the buffer can be told from the first one
+    // read again.
+    this.copies = new Map();
+    // Which copy of its words the held tail sentence and the fragment are.
+    this.pendingCopy = 1;
+    this.fragmentCopy = 1;
   }
 
   // The reader saw the window with no captions in it, so whatever arrives first
@@ -145,7 +154,9 @@ class CaptionAssembler {
     this.seenOrder.push(norm);
     // Bound the history; the caption window itself only holds a few lines.
     if (this.seenOrder.length > 200) {
-      this.seen.delete(this.seenOrder.shift());
+      const old = this.seenOrder.shift();
+      this.seen.delete(old);
+      this.copies.delete(old);
     }
   }
 
@@ -156,6 +167,16 @@ class CaptionAssembler {
     this.lastBuffer = buffer;
 
     const { sentences, fragment } = splitSentences(buffer);
+    // Number each sentence by which copy of its words it is, counting from the
+    // start of the buffer: the second "Thank you." in the buffer is copy 2.
+    const counted = new Map();
+    const copyOf = sentences.map((s) => {
+      const n = normalise(s);
+      const k = (counted.get(n) || 0) + 1;
+      counted.set(n, k);
+      return k;
+    });
+    this.fragmentCopy = (counted.get(normalise(fragment)) || 0) + 1;
     if (normalise(fragment) !== normalise(this.fragment)) {
       this.fragmentSince = now;
       this.fragmentIsOld = !this.primed;
@@ -165,7 +186,11 @@ class CaptionAssembler {
     // First buffer after attaching: treat everything already there as history.
     if (!this.primed) {
       this.primed = true;
-      for (const s of sentences) this._remember(normalise(s));
+      sentences.forEach((s, i) => {
+        const n = normalise(s);
+        this._remember(n);
+        this.copies.set(n, Math.max(this.copies.get(n) || 0, copyOf[i]));
+      });
       // A fragment in flight when we attached is mid-sentence; let it complete.
       return [];
     }
@@ -175,10 +200,10 @@ class CaptionAssembler {
 
     // Anything with text after it is settled: Live Captions has moved on.
     const settled = fragment ? candidates : candidates.slice(0, -1);
-    for (const s of settled) {
-      const fresh = this._accept(s);
+    settled.forEach((s, i) => {
+      const fresh = this._accept(s, copyOf[i]);
       if (fresh) out.push(fresh);
-    }
+    });
 
     // The final sentence with nothing after it may still be revised, so hold
     // it until it stops changing.
@@ -188,6 +213,7 @@ class CaptionAssembler {
         this.pendingSentence = tail;
         this.pendingSince = now;
       }
+      this.pendingCopy = copyOf[candidates.length - 1];
     } else {
       this.pendingSentence = null;
     }
@@ -200,7 +226,7 @@ class CaptionAssembler {
     if (now - this.pendingSince < this.stableMs) return [];
     const s = this.pendingSentence;
     this.pendingSentence = null;
-    const fresh = this._accept(s);
+    const fresh = this._accept(s, this.pendingCopy);
     return fresh ? [fresh] : [];
   }
 
@@ -219,7 +245,7 @@ class CaptionAssembler {
 
     if (words.length < this.minWords) return [];
     const norm = words.join(" ");
-    if (this.seen.has(norm) || this._extendsSeen(norm)) return [];
+    if (this._released(norm, this.fragmentCopy) || this._extendsSeen(norm)) return [];
 
     const match = alignStart(this.releasedWords, words);
     // Shorter than what was released: a revision in progress, nothing new.
@@ -227,6 +253,12 @@ class CaptionAssembler {
     const fresh = match ? dropWords(this.fragment, match.words) : this.fragment;
     this.releasedWords = words;
     return fresh ? [fresh] : [];
+  }
+
+  // Whether this copy of a sentence has already been released, or was on
+  // screen when the reader attached.
+  _released(norm, copy) {
+    return (this.copies.get(norm) || 0) >= copy;
   }
 
   // Live Captions sometimes merges an already-released sentence into a longer
@@ -241,14 +273,19 @@ class CaptionAssembler {
 
   // Returns the part of a finished sentence that has not been released yet:
   // usually all of it, or "" when there is nothing new in it.
-  _accept(sentence) {
+  //
+  // `copy` says which copy of these words in the buffer this is. Only a copy
+  // beyond those already released is new speech.
+  _accept(sentence, copy = 1) {
     const words = toWords(sentence);
     if (words.length < this.minWords) return "";
     const norm = words.join(" ");
-    if (this.seen.has(norm)) return "";
+    if (this._released(norm, copy)) return "";
 
-    const rewrite = this._extendsSeen(norm);
+    // A repeat of a whole sentence is new speech, not a rewrite of the first.
+    const rewrite = !this.seen.has(norm) && this._extendsSeen(norm);
     this._remember(norm);
+    this.copies.set(norm, copy);
     if (rewrite) return "";
 
     // Some or all of it may have gone out already, during a pause. Words left
