@@ -287,11 +287,61 @@ final class RollingBuffer {
 let buffer = RollingBuffer()
 var lastEmitted = ""
 
+// ---------------------------------------------------------------------------
+// Whether the speaker is still talking
+// ---------------------------------------------------------------------------
+
+// Judged from the audio itself, which runs ahead of the recogniser's text. A
+// buffer counts as speech when it is well above the background level, which is
+// tracked rather than fixed because a quiet room and a playing video differ.
+let MIN_SPEECH_RMS: Float = 0.003
+
+final class VoiceActivity {
+    private let lock = NSLock()
+    private var background: Float = 0
+    private var lastSpeech = Date.distantPast
+
+    func observe(_ pcm: AVAudioPCMBuffer) {
+        guard let samples = pcm.floatChannelData?[0], pcm.frameLength > 0 else { return }
+        let n = Int(pcm.frameLength)
+        var sum: Float = 0
+        for i in 0..<n { sum += samples[i] * samples[i] }
+        let rms = (sum / Float(n)).squareRoot()
+        lock.lock(); defer { lock.unlock() }
+        // Falls at once to a quieter buffer and rises very slowly, so a few
+        // seconds of speech do not get taken for the background.
+        if background == 0 || rms < background {
+            background = rms
+        } else {
+            background += (rms - background) * 0.001
+        }
+        if rms > max(background * 4, MIN_SPEECH_RMS) { lastSpeech = Date() }
+    }
+
+    func quietFor(_ now: Date) -> TimeInterval {
+        lock.lock(); defer { lock.unlock() }
+        return now.timeIntervalSince(lastSpeech)
+    }
+}
+
+let voice = VoiceActivity()
+
 // How long the transcript must stop changing before the utterance is treated as
 // finished. Deliberately shorter than the assembler's own settle time, so the
 // two do not stack into a noticeable delay before the avatar starts signing.
 let COMMIT_AFTER_SILENCE = 1.0
+// Ending a request on text silence alone lost a sentence (0.3.13 round 2): the
+// recogniser had stopped updating the text for a second while "Thank you very
+// much" was still being spoken, so the request was ended, and those words were
+// only ever in its late report, which is ignored. So the audio must have been
+// quiet for this long as well.
+let QUIET_BEFORE_END = 0.6
+// Unless the text has not changed for this long, in case a noisy room or music
+// never reads as quiet. Only then can a sentence be held back this much longer.
+let MAX_HOLD = 2.5
 var settleTimer: DispatchSourceTimer?
+// Logged once per utterance, so a test can see the audio check at work.
+var heldForSpeech = false
 // Set once the recogniser exists, further down.
 var endUtterance: (() -> Void)?
 
@@ -459,6 +509,7 @@ final class Recogniser {
     }
 
     func append(_ pcm: AVAudioPCMBuffer) {
+        voice.observe(pcm)
         lock.lock()
         let req = request
         lock.unlock()
@@ -681,8 +732,18 @@ func startSettleTimer() {
     let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global())
     timer.schedule(deadline: .now() + 0.3, repeating: 0.3)
     timer.setEventHandler {
-        if buffer.isSettled(Date(), COMMIT_AFTER_SILENCE) {
+        let now = Date()
+        guard buffer.isSettled(now, COMMIT_AFTER_SILENCE) else { return }
+        if voice.quietFor(now) >= QUIET_BEFORE_END {
+            heldForSpeech = false
             endUtterance?()
+        } else if buffer.isSettled(now, MAX_HOLD) {
+            heldForSpeech = false
+            emit(["type": "debug", "message": "ended a request after \(MAX_HOLD) s of unchanged text, though the audio was not quiet"])
+            endUtterance?()
+        } else if !heldForSpeech {
+            heldForSpeech = true
+            emit(["type": "debug", "message": "kept the request open: the text has paused but speech is still heard"])
         }
     }
     timer.resume()
