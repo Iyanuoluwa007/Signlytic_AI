@@ -6,16 +6,27 @@ that is still outstanding, in the order it is worth doing.
 
 You are on a Mac. Everything here needs a Mac, which is why it is not done.
 
-**State as of 31 December 2026.** Both platforms are released at 0.3.12 and
-nothing is pinned in `scripts/check_versions.py`. The Mac dmg was built and
-tested on 31 December 2026 (macOS 27.3.1, Apple M5; captions from the
-microphone and from system audio passed end to end), so Task 1 is done.
-`python scripts/check_versions.py --remote` exits 0 on what is pushed, so if it
-fails after your changes, it is your changes. Tasks 2 and 3 are still open.
-**0.3.13 is next:** it fixes the doubled caption buffer and the Screen Recording
-message, both in the Swift helper. It compiles cleanly for arm64 and x86_64
-(checked on the Mac, 31 December 2026) but has not been tested yet. Follow
-`docs/MAC_0.3.13_PROMPT.md`.
+**State as of 31 December 2026.** Both platforms are released at 0.3.13 and
+nothing is pinned in `scripts/check_versions.py`. `python
+scripts/check_versions.py --remote` exits 0 on what is pushed, so if it fails
+after your changes, it is your changes. Tasks 2 and 3 are still open.
+
+**0.3.13 took three Mac rounds** (prompts and reports on the shared drive:
+`docs/MAC_0.3.13_PROMPT.md`, `signlytic-desktop/dist/MAC_0.3.13_REPORT*.md`).
+The released dmg is round 3, built from `e683057` on macOS 27.3.1 with an Apple
+M5, SHA256 `30b297a9208f6fee344ad330454bd92703f72480b37fd8bb524c6dd5a54be73e`.
+What each round taught, so the helper is not taken back down the same roads:
+
+1. Cutting the recogniser's late repeat off by counting words (`a2bd8f7`)
+   leaked stray words when the late report was reworded ("London London." was
+   signed) and swallowed a sentence said twice.
+2. Ending the recognition request after a second of unchanged text, and
+   ignoring the replaced request's late report (`1ee1f96`), fixed both, but
+   lost a sentence once when the text paused while speech carried on.
+3. Ending the request only when the audio is quiet too (`e683057`,
+   `VoiceActivity`) kept that sentence in the run where the same moment came
+   up again. With music under system audio, words from the music can be
+   signed; that is what system audio captioning means, not a fault.
 
 The Mac has no GitHub access. The last round worked like this, and should again:
 the Mac builds, verifies and checks the dmg, leaves it in
@@ -45,7 +56,7 @@ out identical to 0.3.11. Every signing and caption test passed on both sources.
 Not tested: Intel Macs, other macOS versions, the quarantined Open Anyway flow
 on this build, and real voices.
 
-Two findings, both fixed for 0.3.13 and waiting for a Mac build. The Swift
+Two findings, both fixed in 0.3.13. The Swift
 helper (`main/captions/mac/caption-source.swift`) put each sentence into its
 buffer twice, once after a second of silence and again when the recogniser's
 late final result arrived (seen since 0.3.7). Nothing was signed twice, because
@@ -53,7 +64,7 @@ the shared assembler drops a sentence it has already released. Its
 Screen Recording message also said "start captions again" where the app had to
 be reopened. A refused permission used to leave only "code 5" in the status line, because
 the exit status replaced the helper's clearer message straight away. Fixed in
-`caption-stream.js` after 0.3.12, so it ships in the next desktop release.
+`caption-stream.js` in 0.3.13.
 
 What the round needed, for next time:
 

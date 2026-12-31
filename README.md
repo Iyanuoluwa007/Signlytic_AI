@@ -140,11 +140,11 @@ setup.
 A floating signing avatar that signs whatever your computer is saying, in any
 application, not only in a browser.
 
-**[Download for Windows](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI.Setup.0.3.12.exe)**
+**[Download for Windows](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.13/Signlytic.AI.Setup.0.3.13.exe)**
 &nbsp;|&nbsp;
-**[Download for Mac](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI-0.3.12-universal.dmg)**
+**[Download for Mac](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.13/Signlytic.AI-0.3.13-universal.dmg)**
 &nbsp;|&nbsp;
-[release notes](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/tag/desktop-v0.3.12)
+[release notes](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/tag/desktop-v0.3.13)
 
 The two platforms reach the same place by different routes. On Windows the app
 reads the Live Captions window, so it needs Windows 11 22H2 or newer. On macOS
@@ -163,9 +163,9 @@ that no longer works. macOS also asks for microphone and speech recognition
 permission the first time captions start, and for screen recording if you pick
 system audio, which is how it gates capturing what other apps play.
 
-Both platforms are on 0.3.12, which updates the Electron runtime with its
-security fixes, signs speech that was missed before, and has the 3D avatar show
-the letters of words that have no sign.
+Both platforms are on 0.3.13. Signs now blend into one another, a sentence said
+twice is signed twice, and on the Mac each sentence is captioned once, where
+earlier Mac builds read every sentence twice.
 
 See [signlytic-desktop/](signlytic-desktop/) for how the app is put together and
 how to build it, and [docs/MACOS_NEXT_SESSION.md](docs/MACOS_NEXT_SESSION.md) for

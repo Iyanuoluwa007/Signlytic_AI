@@ -11,10 +11,10 @@ import ContributeSection from "@/components/ContributeSection";
 // sponsor page, so switch it to whichever platform is live first.
 const SPONSOR_URL = "https://github.com/sponsors/Iyanuoluwa007";
 const DESKTOP_WINDOWS_URL =
-  "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI.Setup.0.3.12.exe";
+  "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.13/Signlytic.AI.Setup.0.3.13.exe";
 // Universal build, Apple silicon and Intel in one file.
 const DESKTOP_MAC_URL =
-  "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI-0.3.12-universal.dmg";
+  "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.13/Signlytic.AI-0.3.13-universal.dmg";
 
 /* ═══════════════════════════════════════
    SCROLL ANIMATION SYSTEM

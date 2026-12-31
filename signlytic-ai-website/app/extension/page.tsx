@@ -13,10 +13,10 @@ const DOWNLOAD_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/release
 // Desktop builds. The app and the extension are released from the overlay
 // repo, separately from the main project, so the two version streams do not
 // have to move together. Both platforms ship from the same tag.
-const DESKTOP_WINDOWS_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI.Setup.0.3.12.exe";
+const DESKTOP_WINDOWS_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.13/Signlytic.AI.Setup.0.3.13.exe";
 // Universal build, Apple silicon and Intel in one file, which is why it is
 // larger than the Windows installer.
-const DESKTOP_MAC_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI-0.3.12-universal.dmg";
+const DESKTOP_MAC_URL = "https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.13/Signlytic.AI-0.3.13-universal.dmg";
 
 export default function ExtensionPage() {
   // Arriving from another page with a hash (the home page links here as
@@ -296,7 +296,7 @@ export default function ExtensionPage() {
             <br />
             macOS 13 or newer, Apple silicon and Intel &middot; not notarised, so the first time choose Open Anyway in System Settings, Privacy and Security
             <br />
-            Both free, and both on version 0.3.12.
+            Both free, and both on version 0.3.13.
           </p>
         </div>
       </section>
