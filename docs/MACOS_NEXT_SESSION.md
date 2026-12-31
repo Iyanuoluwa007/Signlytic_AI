@@ -6,12 +6,13 @@ that is still outstanding, in the order it is worth doing.
 
 You are on a Mac. Everything here needs a Mac, which is why it is not done.
 
-**State as of 28 December 2026.** Windows is released at 0.3.12. The Mac is on
-0.3.11 and pinned there in `scripts/check_versions.py`. 0.3.12 updates Electron
-from 43.0.0 to 43.10.1, which fixes 12 published vulnerabilities, so **Task 1
-is open again and comes first**. `python scripts/check_versions.py --remote`
-exits 0 on what is pushed, so if it fails after your changes, it is your
-changes. Tasks 2 and 3 are still open.
+**State as of 31 December 2026.** Both platforms are released at 0.3.12 and
+nothing is pinned in `scripts/check_versions.py`. The Mac dmg was built and
+tested on 31 December 2026 (macOS 27.3.1, Apple M5; captions from the
+microphone and from system audio passed end to end), so Task 1 is done.
+`python scripts/check_versions.py --remote` exits 0 on what is pushed, so if it
+fails after your changes, it is your changes. Tasks 2 and 3 are still open, and
+so is the caption helper's doubled buffer noted under Task 1.
 
 The Mac has no GitHub access. The last round worked like this, and should again:
 the Mac builds, verifies and checks the dmg, leaves it in
@@ -32,9 +33,26 @@ shared between both platforms.
 
 ---
 
-## Task 1: rebuild and release the Mac app at 0.3.12 (OPEN)
+## Task 1: rebuild and release the Mac app at 0.3.12 (DONE)
 
-Follow the 0.3.11 recipe below with 0.3.12 in place of 0.3.11. What differs:
+**Done on 31 December 2026.** Built from `0b0cdb1` (tag `v1.4.3`) on macOS
+27.3.1 with an Apple M5, SHA256 `47e70d5a287b314c1634fb621bcbd3916e67b541aa01cc73a7b30e88a13b04fe`,
+225,472,994 bytes, attached to `desktop-v0.3.12`. Signing and entitlements came
+out identical to 0.3.11. Every signing and caption test passed on both sources.
+Not tested: Intel Macs, other macOS versions, the quarantined Open Anyway flow
+on this build, and real voices.
+
+One finding worth fixing later: the Swift helper
+(`main/captions/mac/caption-source.swift`) puts each sentence into its buffer
+twice, once after a second of silence and again when the recogniser's late
+final result arrives. Nothing is signed twice, because the shared assembler
+drops a sentence it has already released, but a speaker who really says the
+same sentence twice in a row is signed once. Logs from 0.3.7 show the same, so
+it is not new. A refused permission used to leave only "code 5" in the status line, because
+the exit status replaced the helper's clearer message straight away. Fixed in
+`caption-stream.js` after 0.3.12, so it ships in the next desktop release.
+
+What the round needed, for next time:
 
 - Run `npm ci` in `signlytic-desktop/` first. Without it the build silently uses
   the old Electron. `node_modules/electron/dist/version` must say 43.10.1; if

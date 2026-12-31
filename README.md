@@ -142,7 +142,7 @@ application, not only in a browser.
 
 **[Download for Windows](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI.Setup.0.3.12.exe)**
 &nbsp;|&nbsp;
-**[Download for Mac](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.11/Signlytic.AI-0.3.11-universal.dmg)**
+**[Download for Mac](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/download/desktop-v0.3.12/Signlytic.AI-0.3.12-universal.dmg)**
 &nbsp;|&nbsp;
 [release notes](https://github.com/Iyanuoluwa007/Signlytic-Overlay/releases/tag/desktop-v0.3.12)
 
@@ -163,15 +163,13 @@ that no longer works. macOS also asks for microphone and speech recognition
 permission the first time captions start, and for screen recording if you pick
 system audio, which is how it gates capturing what other apps play.
 
-The two platforms are not on the same version. Windows is on 0.3.12, which
-updates the Electron runtime with its security fixes, signs speech from Live
-Captions that was missed before, and has the 3D avatar show the letters of words
-that have no sign. The Mac is on 0.3.11, which carries every earlier 3D avatar
-fix but not the 0.3.12 changes, because a Mac build has to be produced on a Mac.
+Both platforms are on 0.3.12, which updates the Electron runtime with its
+security fixes, signs speech that was missed before, and has the 3D avatar show
+the letters of words that have no sign.
 
 See [signlytic-desktop/](signlytic-desktop/) for how the app is put together and
 how to build it, and [docs/MACOS_NEXT_SESSION.md](docs/MACOS_NEXT_SESSION.md) for
-what the Mac rebuild involves.
+the Mac work still open.
 
 ### Chrome extension
 

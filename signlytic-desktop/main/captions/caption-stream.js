@@ -62,6 +62,10 @@ class CaptionStream extends EventEmitter {
     this._restarts = 0;
     this._restartTimer = null;
     this._lastStderr = "";
+    // The last reason the reader gave for failing, from its own error record.
+    // The macOS helper writes a plain message saying which setting to change
+    // just before it exits, and that is what the user should be left reading.
+    this._lastHelperError = "";
     // macOS only: microphone or system audio. Ignored on Windows, where Live
     // Captions decides for itself what it listens to.
     this._audioSource = options.audioSource === "system" ? "system" : "mic";
@@ -206,6 +210,7 @@ class CaptionStream extends EventEmitter {
     if (this.proc) return;
     this.assembler.reset();
     this.buf = "";
+    this._lastHelperError = "";
 
     this.proc = process.platform === "darwin"
       ? CaptionStream._spawnMacHelper(this._audioSource)
@@ -234,8 +239,10 @@ class CaptionStream extends EventEmitter {
       const why = this._describeExit(code);
       // Restarting cannot fix a refused permission; it just buries the reason
       // under five retries before the user is finally told.
+      // Prefer the helper's own message, which names the setting to change;
+      // the exit code alone only says which permission it was.
       if (process.platform === "darwin" && code >= 3 && code <= 6) {
-        this._setState("error", why);
+        this._setState("error", this._lastHelperError || why);
         this._wanted = false;
         return;
       }
@@ -362,6 +369,7 @@ class CaptionStream extends EventEmitter {
       if (rec.state === "idle") this.assembler.startEmpty();
       this._setState(rec.state, rec.detail);
     } else if (rec.type === "error") {
+      if (rec.message) this._lastHelperError = String(rec.message).slice(0, 300);
       this.emit("error-text", rec.message);
     }
   }

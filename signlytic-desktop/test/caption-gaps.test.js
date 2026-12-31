@@ -186,3 +186,46 @@ test("both sentences either side of a longer one are signed", () => {
     "Good morning.", "My family is happy today", "My friend is coming home tomorrow",
   ]);
 });
+
+test("a refused macOS permission leaves the helper's own message showing", () => {
+  const { EventEmitter } = require("node:events");
+  const realPlatform = Object.getOwnPropertyDescriptor(process, "platform");
+  const realSpawn = CaptionStream._spawnMacHelper;
+  const proc = new EventEmitter();
+  proc.stdout = new EventEmitter();
+  proc.stdout.setEncoding = () => {};
+  proc.stderr = new EventEmitter();
+  proc.stderr.setEncoding = () => {};
+  proc.kill = () => {};
+  Object.defineProperty(process, "platform", { value: "darwin" });
+  CaptionStream._spawnMacHelper = () => proc;
+  const s = new CaptionStream();
+  try {
+    const seen = [];
+    s.on("status", (x) => seen.push(x));
+    s._wanted = true;
+    s._spawn();
+    const message = "macOS has not granted screen recording. Allow Signlytic AI under System Settings, Privacy and Security, Screen and System Audio Recording, then start captions again.";
+    proc.stdout.emit("data", JSON.stringify({ type: "error", message }) + "\n");
+    proc.emit("exit", 5);
+    const last = seen[seen.length - 1];
+    assert.equal(last.state, "error");
+    assert.equal(last.detail, message);
+    assert.equal(s._wanted, false);
+  } finally {
+    s.stop();
+    CaptionStream._spawnMacHelper = realSpawn;
+    Object.defineProperty(process, "platform", realPlatform);
+  }
+});
+
+test("a refused macOS permission with no message still names the permission", () => {
+  const s = new CaptionStream();
+  const realPlatform = Object.getOwnPropertyDescriptor(process, "platform");
+  Object.defineProperty(process, "platform", { value: "darwin" });
+  try {
+    assert.equal(s._describeExit(5), "code 5: screen recording permission was refused");
+  } finally {
+    Object.defineProperty(process, "platform", realPlatform);
+  }
+});
