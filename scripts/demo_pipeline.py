@@ -413,7 +413,7 @@ def print_metrics_summary():
     and benchmarks/gloss_to_text_results.json. See README, Key Results.
 
     Author: Oke Iyanuoluwa Enoch
-    Affiliation: Independent Robotics & AI Systems Engineer
+    Affiliation: Founder & Lead AI Engineer
     """)
 
 

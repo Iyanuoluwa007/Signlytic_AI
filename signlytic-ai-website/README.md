@@ -62,7 +62,7 @@ vercel-site/
 ## Author
 
 **Oke Iyanuoluwa Enoch**  
-Independent Robotics & AI Systems Engineer
+Founder & Lead AI Engineer
 
 - [GitHub](https://github.com/Iyanuoluwa007)
 - [LinkedIn](https://linkedin.com/in/oke-iyanuoluwa-enoch)

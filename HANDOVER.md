@@ -3,7 +3,7 @@
 **Date:** March 26, 2026
 **Project:** Signlytic_AI - British Sign Language Translation System
 **Author:** Oke Iyanuoluwa Enoch
-**Attribution:** Independent Robotics & AI Systems Engineer
+**Attribution:** Founder & Lead AI Engineer
 
 ---
 

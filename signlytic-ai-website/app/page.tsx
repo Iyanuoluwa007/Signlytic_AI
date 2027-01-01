@@ -755,13 +755,13 @@ export default function Home() {
         <div className={containerCls}>
           <Reveal>
             <div className="max-w-lg mx-auto text-center">
-              <span className={labelCls}>Developer</span>
+              <span className={labelCls}>Founder</span>
               <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold text-white leading-[1.15] tracking-[-0.03em] mb-3">
                 Oke Iyanuoluwa Enoch
               </h2>
               <p className="text-white/50 text-[15px] mb-3">
-                <Signable text="Independent Robotics and AI Systems Engineer">
-                  Independent Robotics &amp; AI Systems Engineer
+                <Signable text="Founder and Lead AI Engineer">
+                  Founder &amp; Lead AI Engineer
                 </Signable>
               </p>
               <p className="text-white/50 text-[13px] leading-relaxed mb-10 max-w-md mx-auto">
@@ -993,7 +993,7 @@ export default function Home() {
             ))}
           </div>
           <div className="text-white/50 text-[10px] tracking-wider uppercase">
-            Independent Robotics &amp; AI Systems Engineer &middot; v2.0 &middot;
+            Founder &amp; Lead AI Engineer &middot; v2.0 &middot;
             March 2026
           </div>
         </div>

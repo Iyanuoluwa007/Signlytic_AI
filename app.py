@@ -7,7 +7,7 @@ Bidirectional BSL translation powered by Video-SWIN-T, Groq LLM, and Coqui TTS.
 - Direction 2: Speech/Text -> BSL Glosses -> Animated Signing
 
 Developed by Oke Iyanuoluwa Enoch
-Independent Robotics & AI Systems Engineer
+Founder & Lead AI Engineer
 
 Usage:
     python app.py
@@ -1506,7 +1506,7 @@ def create_demo():
                 <a href="https://signlytic-ai-website.vercel.app" target="_blank">Website</a>
                 <a href="https://huggingface.co/spaces/Iyanuoluwa007/signlytic-ai" target="_blank">HuggingFace</a>
             </div>
-            <div class="sig-footer-sub">Independent Robotics & AI Systems Engineer &middot; v2.0 &middot; March 2026</div>
+            <div class="sig-footer-sub">Founder & Lead AI Engineer &middot; v2.0 &middot; March 2026</div>
         </div>
         """)
 

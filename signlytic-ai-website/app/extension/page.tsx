@@ -340,7 +340,7 @@ export default function ExtensionPage() {
               Sponsor
             </a>
           </div>
-          <p className="text-white/50 text-[11px]">Independent Robotics &amp; AI Systems Engineer &middot; v2.0 &middot; March 2026</p>
+          <p className="text-white/50 text-[11px]">Founder &amp; Lead AI Engineer &middot; v2.0 &middot; March 2026</p>
         </div>
       </footer>
 

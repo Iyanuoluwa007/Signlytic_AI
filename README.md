@@ -447,7 +447,7 @@ Feedback from researchers, engineers, and BSL community members is especially ap
 ## Author
 
 **Oke Iyanuoluwa Enoch**
-Independent Robotics & AI Systems Engineer
+Founder & Lead AI Engineer
 
 **LinkedIn:** [linkedin.com/in/iyanuoluwa-enoch-oke](https://www.linkedin.com/in/iyanuoluwa-enoch-oke/)
 **Website:** [signlytic-ai-website.vercel.app](https://signlytic-ai-website.vercel.app)

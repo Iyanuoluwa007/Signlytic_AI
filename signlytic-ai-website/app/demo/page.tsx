@@ -519,7 +519,7 @@ export default function DemoPage() {
         </section>
 
         <div className="text-center mt-8">
-          <p className="text-white/50 text-[11px]">Signlytic AI &middot; Independent Robotics &amp; AI Systems Engineer &middot; v2.1 &middot; April 2026</p>
+          <p className="text-white/50 text-[11px]">Signlytic AI &middot; Founder &amp; Lead AI Engineer &middot; v2.1 &middot; April 2026</p>
         </div>
       </div>
       </main>

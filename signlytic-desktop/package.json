@@ -2,7 +2,7 @@
   "name": "signlytic-desktop",
   "version": "0.3.13",
   "description": "Signlytic AI desktop app - BSL signing avatar for Windows and macOS",
-  "author": "Independent Robotics & AI Systems Engineer",
+  "author": "Oke Iyanuoluwa Enoch",
   "license": "UNLICENSED",
   "private": true,
   "main": "main/main.js",
