@@ -33,3 +33,23 @@ test('a sentence about now or the past gets no future marker', async () => {
   assert.equal(textToGloss('We like tea').join(' '), 'WE LIKE TEA');
   assert.equal(textToGloss('We walked home').join(' '), 'FINISH WE WALK HOME');
 });
+
+for (const [english, glosses] of [
+  ["I don't like it", 'I NOT LIKE'],
+  ["It isn't safe", 'NOT SAFE'],
+  ["I can't come", 'I CANNOT COME'],
+  ["They won't come", 'WILL THEY NOT COME'],
+]) {
+  test(`a curly apostrophe keeps the meaning: ${english}`, async () => {
+    const { textToGloss } = await converter;
+    assert.equal(textToGloss(english).join(' '), glosses);
+    for (const curly of ['\u2019', '\u2018', '\u02bc', '\uff07']) {
+      assert.equal(textToGloss(english.replace("'", curly)).join(' '), glosses);
+    }
+  });
+}
+
+test('curly quotation marks around words are still dropped', async () => {
+  const { textToGloss } = await converter;
+  assert.equal(textToGloss('He said \u2018walked home\u2019').join(' '), textToGloss('He said walked home').join(' '));
+});

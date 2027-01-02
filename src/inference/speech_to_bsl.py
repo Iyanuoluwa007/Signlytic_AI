@@ -461,6 +461,11 @@ class TextToGloss:
         # Tokenize
         text = text.lower()
         
+        # Typed and transcribed text mostly has curly apostrophes, which the
+        # table above does not: "can’t" lost its NOT. Only inside a word, since
+        # the same character also closes a quotation.
+        text = re.sub(r"(?<=[a-z])[\u2018\u2019\u02bc\uff07](?=[a-z])", "'", text)
+        
         # Expand contractions
         for contraction, expansion in contractions.items():
             text = text.replace(contraction, expansion)
