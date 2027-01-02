@@ -238,6 +238,27 @@
   }
   #captions-toggle.on { background: #7c1d1d; }
   #captions-toggle:disabled { opacity: 0.4; cursor: default; }
+  /* Shown by desktop.js only when a newer release exists. */
+  #update {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 4px;
+    font-size: 11px;
+    flex: 0 0 auto;
+  }
+  #update[hidden] { display: none; }
+  #update-open {
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    font: inherit;
+    color: #5eead4;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  #update-dismiss { margin-left: auto; color: #9fb6c3; }
+
   #status { font-size: 10px; color: #6fa3b8; padding: 0 8px 6px; min-height: 12px; flex: 0 0 auto; }
 </style>
 </head>
@@ -311,6 +332,17 @@
 
   <div id="glosses"></div>
   <div id="status">Starting...</div>
+
+  <!-- The live region stays in the page, and only its contents are shown and
+       hidden, so a screen reader announces the notice when it appears. -->
+  <div role="status">
+    <div id="update" hidden>
+      <span id="update-text"></span>
+      <button id="update-open">See the release</button>
+      <button class="winbtn" id="update-dismiss" title="Dismiss"
+              aria-label="Dismiss update notice">&#215;</button>
+    </div>
+  </div>
 
   <div id="controls">
     <button id="captions-toggle">Start Live Captions</button>

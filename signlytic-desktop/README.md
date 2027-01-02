@@ -32,6 +32,15 @@ Two renderers, matching the website:
 - **3D avatar** - loads Three.js and the Mixamo model on demand. The hands
   still sit lower than they should; that fix is outstanding.
 
+## Update notice
+
+On launch, at most once a day, the app asks GitHub for the list of releases and
+shows a line above the controls if a newer desktop version is out. It links to
+the release page and installs nothing. The request carries no version, ID or
+usage data, and if it fails the app says nothing. Dismissing the line hides it
+until the next version. To see it from source, set `version` in `package.json`
+to an older one.
+
 ## Platform support
 
 The pipeline after the text arrives is identical everywhere. Only the caption
