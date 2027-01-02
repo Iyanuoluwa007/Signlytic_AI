@@ -2,10 +2,11 @@
 //
 // Session 2 will add: system tray, always-on-top overlay window mode, and
 // the Windows UI Automation caption sidecar (see main/captions/README.md).
-const { app, BrowserWindow, ipcMain, screen } = require("electron");
+const { app, BrowserWindow, ipcMain, net, screen, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const { CaptionStream } = require("./captions/caption-stream");
+const { checkForUpdate } = require("./update-check");
 
 let mainWindow = null;
 let captionStream = null;
@@ -243,6 +244,31 @@ ipcMain.handle("window-minimise", () => {
 ipcMain.handle("window-close", () => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
   return { ok: true };
+});
+
+// ── Update notice ────────────────────────────────────────────────────────────
+// The update last reported to the renderer. Opening and dismissing act on this
+// rather than on anything the renderer sends, so a page can never choose which
+// address is opened in the browser.
+let availableUpdate = null;
+
+ipcMain.handle("update-check", async () => {
+  availableUpdate = await checkForUpdate({
+    currentVersion: app.getVersion(),
+    readPrefs,
+    writePrefs,
+    // Electron's fetch rather than Node's, so a system proxy is respected.
+    fetch: (url, options) => net.fetch(url, options),
+  });
+  return availableUpdate ? { version: availableUpdate.version } : null;
+});
+
+ipcMain.handle("update-open", async () => {
+  if (availableUpdate) await shell.openExternal(availableUpdate.url);
+});
+
+ipcMain.handle("update-dismiss", () => {
+  if (availableUpdate) writePrefs({ dismissedVersion: availableUpdate.version });
 });
 
 ipcMain.handle("captions-capabilities", () => CaptionStream.capabilities());

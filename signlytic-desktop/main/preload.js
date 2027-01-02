@@ -35,6 +35,13 @@ contextBridge.exposeInMainWorld("signlytic", {
     set: (value) => ipcRenderer.invoke("speed-set", value),
   },
 
+  // Whether a newer release exists. Resolves to { version } or null.
+  update: {
+    check: () => ipcRenderer.invoke("update-check"),
+    open: () => ipcRenderer.invoke("update-open"),
+    dismiss: () => ipcRenderer.invoke("update-dismiss"),
+  },
+
   // System captions: Windows Live Captions, or speech recognition on macOS.
   captions: {
     // Whether starting captions should also switch on "Include microphone

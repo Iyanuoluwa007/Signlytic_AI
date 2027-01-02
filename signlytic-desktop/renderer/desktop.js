@@ -385,6 +385,25 @@ window.signlytic.captions.getMicAudio().then((m) => {
   micCheck.checked = m ? m.enabled !== false : true;
 });
 
+// ── Update notice ───────────────────────────────────────────────────────────
+const updateEl = document.getElementById("update");
+
+window.signlytic.update.check().then((update) => {
+  if (!update) return;
+  document.getElementById("update-text").textContent =
+    "Version " + update.version + " is available.";
+  updateEl.hidden = false;
+  // The notice takes its height from the stage
+  fitEngines();
+});
+
+document.getElementById("update-open").addEventListener("click", () => window.signlytic.update.open());
+document.getElementById("update-dismiss").addEventListener("click", () => {
+  window.signlytic.update.dismiss();
+  updateEl.hidden = true;
+  fitEngines();
+});
+
 // Dev-only: report where the main blocks actually sit, so the signer being
 // above the controls can be checked rather than assumed. The renderer console
 // is mirrored to the app's stdout.

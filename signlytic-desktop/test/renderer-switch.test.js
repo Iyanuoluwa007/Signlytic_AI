@@ -69,6 +69,7 @@ function startApp({ avatarLoads = "ok" } = {}) {
       sendManualText() {}, notifyAvatarReady() {},
       window: { onPosition() {} },
       speed: { get: async () => ({ speed: 1 }) },
+      update: { check: async () => null },
       captions: {
         onStatus() {}, capabilities: async () => ({ supported: true }),
         getMicAudio: async () => ({ enabled: false }),
