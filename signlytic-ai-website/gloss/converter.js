@@ -173,9 +173,13 @@ function lemmatise(word) {
 export function textToGloss(text) {
   if (!text || typeof text !== 'string') return [];
 
-  // 1. Lowercase, strip punctuation (keep apostrophes for contractions)
+  // 1. Lowercase, strip punctuation (keep apostrophes for contractions).
+  // Captions and phones mostly write "don’t" with a curly apostrophe. Stripped
+  // as punctuation it became DON T, and the sentence lost its NOT. Only inside
+  // a word, since the same character also closes a quotation.
   let clean = text
     .toLowerCase()
+    .replace(/([a-z])[\u2018\u2019\u02bc\uff07](?=[a-z])/g, "$1'")
     .replace(/[^a-z0-9'\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
